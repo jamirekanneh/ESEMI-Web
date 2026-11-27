@@ -42,7 +42,7 @@ body {
   background: var(--brand-bg);
   color: var(--brand-text);
   margin: 0;
-  padding-top: 88px;
+  padding-top: 140px;
   line-height: 1.65;
   overflow-x: hidden;
 }
@@ -244,7 +244,7 @@ a:hover { color: var(--brand-red-dark); }
   top: 0;
   width: 100%;
   z-index: 1000;
-  padding: 8px 0;
+  padding: 12px 0;
   box-shadow: 0 2px 20px rgba(0,0,0,0.06);
   transition: var(--transition-base);
 }
@@ -252,7 +252,7 @@ a:hover { color: var(--brand-red-dark); }
 [data-theme="dark"] .navbar { background: rgba(10,10,10,0.97); }
 
 .navbar.scrolled { padding: 4px 0; box-shadow: var(--shadow-md); }
-.navbar-logo { height: 64px; transition: height 0.3s var(--ease-out); }
+.navbar-logo { height: 128px; transition: height 0.3s var(--ease-out); }
 .navbar-brand { gap: 10px; }
 .navbar-brand span {
   font-family: var(--font-display);
@@ -311,7 +311,9 @@ a:hover { color: var(--brand-red-dark); }
 
 .hero-carousel .carousel-item {
   position: relative;
-  min-height: min(78vh, 660px);
+  min-height: calc(100vh - 140px);
+  overflow: hidden;
+  background: #1a1a1a;
 }
 
 .hero-carousel .carousel-item::before {
@@ -321,9 +323,9 @@ a:hover { color: var(--brand-red-dark); }
   z-index: 1;
   background: linear-gradient(
     to top,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(0, 0, 0, 0.35) 40%,
-    rgba(0, 0, 0, 0.12) 100%
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.28) 45%,
+    rgba(0, 0, 0, 0.06) 100%
   );
   pointer-events: none;
 }
@@ -334,7 +336,11 @@ a:hover { color: var(--brand-red-dark); }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   filter: none;
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .hero-carousel .carousel-caption {
@@ -1406,9 +1412,9 @@ h2.section-red { color: var(--brand-red); }
 }
 
 @media (max-width: 767px) {
-  body { padding-top: 76px; }
-  .navbar-logo { height: 48px; }
-  .hero-carousel .carousel-item { min-height: 480px; }
+  body { padding-top: 100px; }
+  .navbar-logo { height: 88px; }
+  .hero-carousel .carousel-item { min-height: calc(100vh - 100px); }
   .hero-carousel .carousel-caption { padding-bottom: 56px; padding-left: 20px; padding-right: 20px; }
   .stats-strip { grid-template-columns: 1fr 1fr; margin-top: -24px; }
   .resource-grid { grid-template-columns: 1fr; }

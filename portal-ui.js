@@ -125,5 +125,6 @@
     warning: (msg, duration) => showSnackbar(msg, "warning", duration),
     confirm: confirmDialog,
     prompt: promptDialog,
+    escapeHtml,
   };
 })();

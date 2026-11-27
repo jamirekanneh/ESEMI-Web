@@ -7,8 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="portal-ui.css?v=2" />
+  <link rel="stylesheet" href="portal-ui.css?v=4" />
   <script src="portal-ui.js"></script>
+  <script src="grade-terms.js"></script>
+  <script src="portal-help.js"></script>
   <style>
     .teacher-view { display: none; }
     .teacher-view.is-active { display: block; animation: p-fade-up 0.3s var(--p-ease) both; }
@@ -22,6 +24,61 @@
       margin-bottom: var(--p-space-5);
     }
     .p-main { max-width: none; width: 100%; }
+    .p-select {
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      min-height: 2.75rem;
+      background-color: #fff;
+    }
+    .grades-toolbar .p-field-grid {
+      position: relative;
+      z-index: 3;
+      overflow: visible;
+    }
+    .teacher-profile-photo {
+      display: flex;
+      align-items: center;
+      gap: var(--p-space-4);
+      margin-bottom: var(--p-space-5);
+      padding: var(--p-space-4);
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-md);
+      background: var(--p-bg-subtle);
+    }
+    .teacher-profile-photo__preview {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--p-border);
+      background: #fff;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .teacher-profile-photo__preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .teacher-profile-photo__placeholder {
+      font-size: 0.75rem;
+      color: var(--p-text-muted);
+      text-align: center;
+      padding: 0.5rem;
+      line-height: 1.3;
+    }
+    .teacher-header-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--p-border);
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
     .assignment-subnav {
       display: flex;
       flex-direction: column;
@@ -84,6 +141,14 @@
       gap: var(--p-space-4);
       margin-bottom: var(--p-space-5);
     }
+    .grades-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--p-space-3);
+      margin-bottom: var(--p-space-4);
+    }
+    .grades-search-row .p-input { min-width: 220px; flex: 1; max-width: 360px; }
     .status-pill {
       display: inline-block;
       padding: 3px 9px;
@@ -109,14 +174,192 @@
       font-weight: 600;
     }
     .assignment-card p { margin: 0; font-size: 0.875rem; }
+    .teacher-dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: var(--p-space-4);
+      margin-bottom: var(--p-space-5);
+    }
+    .teacher-dash-stat {
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-md);
+      padding: var(--p-space-4) var(--p-space-5);
+      background: var(--p-surface);
+    }
+    .teacher-dash-stat__label { font-size: 0.8125rem; color: var(--p-text-muted); }
+    .teacher-dash-stat__value { font-size: 1.5rem; font-weight: 700; margin-top: var(--p-space-1); }
+    .missing-grades-banner {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: var(--p-radius-md);
+      padding: var(--p-space-3) var(--p-space-4);
+      margin-bottom: var(--p-space-4);
+      font-size: 0.875rem;
+      color: #9a3412;
+    }
+    .missing-grades-banner ul {
+      margin: var(--p-space-2) 0 0;
+      padding-left: 1.15rem;
+    }
+    .missing-reminder-card {
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-md);
+      padding: var(--p-space-4);
+      margin-bottom: var(--p-space-3);
+      background: #fff;
+    }
+    .missing-reminder-card.is-clear {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+    .missing-reminder-card.is-alert {
+      border-color: #fde68a;
+      background: #fffbeb;
+    }
+    .dash-search-hit {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--p-space-3);
+      padding: var(--p-space-3) 0;
+      border-bottom: 1px solid var(--p-border);
+    }
+    .dash-search-hit:last-child { border-bottom: none; }
+    tr.is-missing-grade td { background: #fffbeb; }
+    .calendar-section { margin-bottom: var(--p-space-6); }
+    .calendar-section h4 { margin: 0 0 var(--p-space-3); }
+    .calendar-item {
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-md);
+      padding: var(--p-space-3) var(--p-space-4);
+      margin-bottom: var(--p-space-2);
+      font-size: 0.875rem;
+      background: var(--p-surface);
+    }
+    .teacher-profile-form { max-width: 420px; }
+    .teacher-profile-form .p-field { margin-bottom: var(--p-space-4); }
+
+    .draft-banner {
+      display: none;
+      margin: 0 0 var(--p-space-4);
+      padding: var(--p-space-3) var(--p-space-4);
+      border-radius: var(--p-radius-md);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 0.875rem;
+    }
+    .draft-banner.is-visible { display: block; }
+    .status-pill--draft { background: #dbeafe; color: #1e40af; }
+    .grades-mobile-cards { display: none; }
+    .grade-card {
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-md);
+      padding: var(--p-space-4);
+      margin-bottom: var(--p-space-3);
+      background: #fff;
+    }
+    .grade-card.is-missing { background: #fffbeb; border-color: #fde68a; }
+    .grade-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--p-space-3);
+      margin-bottom: var(--p-space-3);
+    }
+    .grade-card__fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--p-space-3);
+    }
+    .grade-card__fields .p-label { margin-bottom: 0.25rem; }
+    .grade-card__fields .p-input {
+      min-height: 2.75rem;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .grades-sticky-bar {
+      display: none;
+    }
+    .online-dot {
+      display: inline-block;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+      background: #16a34a;
+      vertical-align: middle;
+    }
+    .online-dot.is-offline { background: #dc2626; }
+
+    @media (max-width: 900px) {
+      .grades-desktop-wrap { display: none; }
+      .grades-mobile-cards { display: block; }
+      .grades-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .grades-toolbar .p-field-grid {
+        grid-template-columns: 1fr;
+        width: 100%;
+      }
+      .grades-toolbar .p-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--p-space-2);
+      }
+      .grades-toolbar .p-btn {
+        min-height: 2.75rem;
+        width: 100%;
+      }
+      .grades-search-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .grades-search-row > div { max-width: none; }
+      .grades-sticky-bar {
+        display: flex;
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        gap: var(--p-space-2);
+        padding: var(--p-space-3);
+        margin: var(--p-space-4) calc(-1 * var(--p-space-4)) 0;
+        background: rgba(255,255,255,0.96);
+        border-top: 1px solid var(--p-border);
+        backdrop-filter: blur(8px);
+      }
+      .grades-sticky-bar .p-btn {
+        flex: 1;
+        min-height: 3rem;
+      }
+      .teacher-dash-grid { grid-template-columns: 1fr; }
+      .p-page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--p-space-3);
+      }
+      .p-page-header .p-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--p-space-2);
+      }
+      .p-page-header .p-btn { min-height: 2.5rem; }
+    }
+
+    @media (max-width: 520px) {
+      .grade-card__fields { grid-template-columns: 1fr; }
+      .grades-toolbar .p-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="p-portal">
   <div class="p-modal" id="changePasswordModal">
     <div class="p-modal__box">
-      <button class="p-modal__close" id="closeTeacherPasswordModalBtn" type="button" aria-label="Close">&times;</button>
-      <h3>Change Your Password</h3>
-      <p class="p-muted">Please set a new password before continuing.</p>
+      <button class="p-modal__close" id="closeTeacherPasswordModalBtn" type="button" aria-label="Close" title="Close">&times;</button>
+      <h3 style="padding-right: 2rem;">Change Your Password</h3>
+      <p class="p-muted">For security, please set a new password. You can close this and change it later from the header.</p>
       <input id="teacherCurrentPassword" class="p-input" type="password" placeholder="Current password" style="margin-bottom: var(--p-space-3);" />
       <input id="teacherNewPassword" class="p-input" type="password" placeholder="New password (min 6 chars)" style="margin-bottom: var(--p-space-3);" />
       <input id="teacherConfirmPassword" class="p-input" type="password" placeholder="Confirm new password" style="margin-bottom: var(--p-space-4);" />
@@ -132,8 +375,12 @@
         <p class="p-sidebar__portal-title">Teacher Portal</p>
       </div>
       <nav class="p-nav" id="teacherMenu">
-        <button class="p-nav__btn is-active" data-view="grades" type="button">Enter Grades</button>
+        <button class="p-nav__btn is-active" data-view="dashboard" type="button">Dashboard</button>
+        <button class="p-nav__btn" data-view="grades" type="button">Enter Grades</button>
+        <button class="p-nav__btn" data-view="yearGrades" type="button">Year Grades</button>
         <button class="p-nav__btn" data-view="assignments" type="button">My Assignments</button>
+        <button class="p-nav__btn" data-view="calendar" type="button">Calendar</button>
+        <button class="p-nav__btn" data-view="profile" type="button">Profile</button>
       </nav>
       <div class="assignment-subnav" id="assignmentSubnav" style="display:none;">
         <div class="assignment-subnav__label">Switch class</div>
@@ -145,9 +392,13 @@
       <header class="p-page-header">
         <div>
           <h2>Teacher Portal</h2>
-          <p class="p-muted" id="teacherWelcome" style="margin:var(--p-space-1) 0 0;font-size:0.875rem;"></p>
+          <p class="p-muted" id="teacherWelcome" style="margin:var(--p-space-1) 0 0;font-size:0.875rem;display:flex;align-items:center;gap:0.5rem;">
+            <img id="teacherHeaderAvatar" class="teacher-header-avatar" alt="" style="display:none;" />
+            <span id="teacherWelcomeText"></span>
+          </p>
         </div>
         <div class="p-row">
+          <button class="p-btn p-btn--ghost p-btn--sm" id="teacherHelpBtn" type="button">Help</button>
           <button class="p-btn p-btn--ghost p-btn--sm" id="openTeacherPasswordBtn" type="button">Change Password</button>
           <button class="p-btn p-btn--ghost p-btn--sm" id="logoutTeacherBtn" type="button">Sign out</button>
         </div>
@@ -157,10 +408,56 @@
 
       <section class="p-panel">
         <div class="p-panel__head">
-          <h3 id="panelTitle">Enter Grades</h3>
+          <h3 id="panelTitle">Dashboard</h3>
         </div>
         <div class="p-panel__body">
-          <div id="view-grades" class="teacher-view is-active">
+          <div id="view-dashboard" class="teacher-view is-active">
+            <p class="p-muted" style="margin:0 0 var(--p-space-4);">Welcome back. Check missing grades for your assigned classes, or search a student in those classes only.</p>
+            <div id="teacherDashStats" class="teacher-dash-grid">
+              <div class="teacher-dash-stat"><div class="teacher-dash-stat__label">Assignments</div><div class="teacher-dash-stat__value">—</div></div>
+              <div class="teacher-dash-stat"><div class="teacher-dash-stat__label">Unpublished grades</div><div class="teacher-dash-stat__value">—</div></div>
+              <div class="teacher-dash-stat"><div class="teacher-dash-stat__label">Missing this period</div><div class="teacher-dash-stat__value" id="dashMissingTotal">—</div></div>
+            </div>
+
+            <div class="teacher-dash-tools" style="margin:0 0 var(--p-space-5);">
+              <h4 style="margin:0 0 var(--p-space-3);">Find a student (your classes only)</h4>
+              <div class="grades-toolbar" style="margin-bottom:var(--p-space-3);">
+                <div style="flex:1;min-width:220px;max-width:360px;">
+                  <label class="p-label" for="dashStudentSearch">Student name or ID</label>
+                  <input class="p-input" id="dashStudentSearch" type="search" placeholder="Search within your assigned classes" autocomplete="off" />
+                </div>
+                <button class="p-btn p-btn--accent p-btn--sm" id="dashStudentSearchBtn" type="button">Search</button>
+                <button class="p-btn p-btn--ghost p-btn--sm" id="dashStudentSearchClearBtn" type="button">Clear</button>
+              </div>
+              <div id="dashStudentSearchResults" class="p-muted">Enter a name or Student ID to find students in your assigned classes/subjects.</div>
+            </div>
+
+            <div class="teacher-dash-tools" style="margin:0 0 var(--p-space-5);">
+              <h4 style="margin:0 0 var(--p-space-3);">Missing grades reminder</h4>
+              <p class="p-muted" style="margin:0 0 var(--p-space-3);">Shows students in each assigned class who still have no mark for the selected period and subject.</p>
+              <div class="grades-toolbar" style="margin-bottom:var(--p-space-3);">
+                <div>
+                  <label class="p-label" for="dashMissYear">Academic Year</label>
+                  <select class="p-select" id="dashMissYear"><option value="">Select year</option></select>
+                </div>
+                <div>
+                  <label class="p-label" for="dashMissSemester">Semester</label>
+                  <select class="p-select" id="dashMissSemester"><option value="">Select semester</option></select>
+                </div>
+                <div>
+                  <label class="p-label" for="dashMissPeriod">Period</label>
+                  <select class="p-select" id="dashMissPeriod"><option value="">Select period</option></select>
+                </div>
+                <button class="p-btn p-btn--accent p-btn--sm" id="dashMissRefreshBtn" type="button">Check missing</button>
+              </div>
+              <div id="dashMissingBox" class="p-muted">Select year, semester, and period, then check missing grades.</div>
+            </div>
+
+            <h4 style="margin:0 0 var(--p-space-3);">Your classes</h4>
+            <div id="teacherDashAssignments" class="p-muted">Loading...</div>
+          </div>
+
+          <div id="view-grades" class="teacher-view">
             <div class="grades-notice">
               Grades you save are stored immediately but stay hidden from students until an admin reviews and publishes them to the student portal.
             </div>
@@ -183,12 +480,31 @@
               <div class="p-row" style="flex-shrink:0;">
                 <button class="p-btn p-btn--accent p-btn--sm" id="loadStudentsBtn" type="button">Load Students</button>
                 <button class="p-btn p-btn--ghost p-btn--sm" id="saveAllBtn" type="button" disabled>Save All</button>
+                <button class="p-btn p-btn--ghost p-btn--sm" id="saveDraftsBtn" type="button">Save Drafts</button>
+                <button class="p-btn p-btn--ghost p-btn--sm" id="syncDraftsBtn" type="button">Sync Drafts</button>
               </div>
             </div>
 
             <p class="p-muted" id="activeAssignmentLabel" style="margin:0 0 var(--p-space-4);">Select a class from the sidebar to begin.</p>
+            <div id="connectionStatus" class="p-muted" style="margin:0 0 var(--p-space-3);font-size:0.8125rem;">
+              <span class="online-dot" id="onlineDot"></span><span id="onlineLabel">Online</span>
+            </div>
+            <div id="draftBanner" class="draft-banner"></div>
+            <div id="missingGradesBanner" class="missing-grades-banner" style="display:none;"></div>
 
-            <div class="p-table-wrap">
+            <div class="grades-search-row" id="gradesSearchRow">
+              <div style="flex:1;min-width:220px;max-width:420px;">
+                <label class="p-label" for="studentSearch">Search in this class &amp; subject</label>
+                <input class="p-input" id="studentSearch" type="search" placeholder="Student name or ID (assigned class only)" autocomplete="off" />
+              </div>
+              <label class="p-label" style="display:flex;align-items:center;gap:0.5rem;margin:0;">
+                <input type="checkbox" id="showMissingOnlyChk" />
+                Missing only
+              </label>
+              <button class="p-btn p-btn--ghost p-btn--sm" id="clearSearchBtn" type="button">Clear</button>
+            </div>
+
+            <div class="p-table-wrap grades-desktop-wrap">
               <table class="p-table">
                 <thead>
                   <tr>
@@ -206,11 +522,67 @@
                 </tbody>
               </table>
             </div>
+            <div class="grades-mobile-cards" id="teacherGradesCards">
+              <p class="p-muted">Choose a class, term, and load students.</p>
+            </div>
+            <div class="grades-sticky-bar">
+              <button class="p-btn p-btn--ghost" id="mobileSaveDraftsBtn" type="button">Save Drafts</button>
+              <button class="p-btn p-btn--accent" id="mobileSaveAllBtn" type="button">Save All</button>
+            </div>
+          </div>
+
+          <div id="view-yearGrades" class="teacher-view">
+            <p class="p-muted" style="margin:0 0 var(--p-space-4);">Full year view for your active class and subject — 8 stored grades plus calculated semester and final averages (published grades only).</p>
+            <div class="grades-toolbar">
+              <div style="flex:1;min-width:200px;max-width:280px;">
+                <label class="p-label" for="yearGradesYear">Academic Year</label>
+                <select class="p-select" id="yearGradesYear"><option value="">Select year</option></select>
+              </div>
+              <button class="p-btn p-btn--accent p-btn--sm" id="loadYearGradesBtn" type="button">Load Year Grades</button>
+            </div>
+            <p class="p-muted" id="yearGradesAssignmentLabel" style="margin:0 0 var(--p-space-4);">Select a class from the sidebar.</p>
+            <div id="yearGradesResults"><p class="p-muted">Choose a class and academic year, then load.</p></div>
           </div>
 
           <div id="view-assignments" class="teacher-view">
             <p class="p-muted" style="margin:0 0 var(--p-space-4);">Classes and subjects assigned to you by the admin. Use <strong>Enter Grades</strong> to switch between them and record marks.</p>
             <div id="assignmentsBox" class="p-muted">Loading assignments...</div>
+          </div>
+
+          <div id="view-calendar" class="teacher-view">
+            <p class="p-muted" style="margin:0 0 var(--p-space-4);">Your grade-entry terms plus all announcements published by admin to the school home page.</p>
+            <div id="teacherCalendarBox" class="p-muted">Loading calendar...</div>
+          </div>
+
+          <div id="view-profile" class="teacher-view">
+            <p class="p-muted" style="margin:0 0 var(--p-space-4);">Update your photo and contact details. Changes save to your teacher account in the database.</p>
+            <form class="teacher-profile-form" id="teacherProfileForm">
+              <div class="teacher-profile-photo">
+                <div class="teacher-profile-photo__preview" id="teacherPhotoPreview">
+                  <span class="teacher-profile-photo__placeholder">No photo</span>
+                </div>
+                <div>
+                  <label class="p-label" for="profilePhotoInput">Profile photo</label>
+                  <input class="p-input" id="profilePhotoInput" type="file" accept="image/*" />
+                  <p class="p-muted" style="margin:var(--p-space-2) 0 0;font-size:0.8125rem;">JPG or PNG, max 4 MB. Saved with your teacher details.</p>
+                  <button class="p-btn p-btn--ghost p-btn--sm" id="clearTeacherPhotoBtn" type="button" style="margin-top:var(--p-space-2);">Remove photo</button>
+                </div>
+              </div>
+              <div class="p-field">
+                <label class="p-label" for="profileFullName">Display name</label>
+                <input class="p-input" id="profileFullName" type="text" autocomplete="name" />
+              </div>
+              <div class="p-field">
+                <label class="p-label" for="profileEmail">Email</label>
+                <input class="p-input" id="profileEmail" type="email" autocomplete="email" />
+              </div>
+              <div class="p-field">
+                <label class="p-label" for="profilePhone">Phone</label>
+                <input class="p-input" id="profilePhone" type="tel" autocomplete="tel" />
+              </div>
+              <button class="p-btn p-btn--accent p-btn--sm" type="submit">Save Profile</button>
+              <p class="p-muted" id="teacherProfileFeedback" style="margin-top:var(--p-space-3);"></p>
+            </form>
           </div>
         </div>
       </section>
@@ -223,23 +595,284 @@
     const teacherToken = localStorage.getItem("esemiTeacherToken");
     const teacherName = localStorage.getItem("esemiTeacherName") || "Teacher";
     const mustChangePassword = localStorage.getItem("esemiTeacherMustChangePassword") === "true";
+    const DRAFT_STORE_KEY = "esemiTeacherGradeDrafts_v1";
 
     const assignments = [];
     let students = [];
+    let gradesByStudent = {};
     let gradeFilterOptions = null;
     let activeAssignmentId = "";
+    let studentSearchQuery = "";
+    let missingGradeStudentIds = new Set();
+    let lastMissingStudents = [];
+    let showMissingOnly = false;
+    let pendingPhotoBase64 = undefined;
+    let loadedPhotoBase64 = null;
+    let teacherUsername = localStorage.getItem("esemiTeacherUsername") || "";
 
     if (!teacherToken) window.location.href = "login.html";
-    document.getElementById("teacherWelcome").textContent = `Signed in as ${teacherName}`;
+    document.getElementById("teacherWelcomeText").textContent = `Signed in as ${teacherName}`;
 
-    const viewTitles = { grades: "Enter Grades", assignments: "My Assignments" };
+    function setWelcome(name, photoBase64) {
+      document.getElementById("teacherWelcomeText").textContent = `Signed in as ${name || teacherName}`;
+      const avatar = document.getElementById("teacherHeaderAvatar");
+      if (photoBase64) {
+        const src = String(photoBase64).startsWith("data:")
+          ? photoBase64
+          : `data:image/jpeg;base64,${photoBase64}`;
+        avatar.src = src;
+        avatar.style.display = "";
+        avatar.alt = name || "Teacher";
+      } else {
+        avatar.removeAttribute("src");
+        avatar.style.display = "none";
+      }
+    }
+
+    function renderTeacherPhotoPreview(photoBase64) {
+      const preview = document.getElementById("teacherPhotoPreview");
+      if (!preview) return;
+      if (photoBase64) {
+        const src = String(photoBase64).startsWith("data:")
+          ? photoBase64
+          : `data:image/jpeg;base64,${photoBase64}`;
+        preview.innerHTML = `<img src="${src}" alt="Your profile photo" />`;
+      } else {
+        preview.innerHTML = `<span class="teacher-profile-photo__placeholder">No photo</span>`;
+      }
+    }
+
+    function readPhotoFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (!String(file.type || "").startsWith("image/")) {
+          return reject(new Error("Please choose an image file."));
+        }
+        if (file.size > 4 * 1024 * 1024) {
+          return reject(new Error("Profile photo is too large (max 4 MB)."));
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Could not read image file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const viewTitles = {
+      dashboard: "Dashboard",
+      grades: "Enter Grades",
+      yearGrades: "Year Grades",
+      assignments: "My Assignments",
+      calendar: "Calendar",
+      profile: "Profile",
+    };
 
     function headers() { return { Authorization: `Bearer ${teacherToken}` }; }
+
+    function isOnline() {
+      return navigator.onLine !== false;
+    }
+
+    function updateConnectionStatus() {
+      const online = isOnline();
+      const dot = document.getElementById("onlineDot");
+      const label = document.getElementById("onlineLabel");
+      if (dot) dot.classList.toggle("is-offline", !online);
+      if (label) label.textContent = online ? "Online" : "Offline — drafts save on this device";
+    }
+
+    function readDraftStore() {
+      try {
+        return JSON.parse(localStorage.getItem(DRAFT_STORE_KEY) || "{}") || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeDraftStore(store) {
+      localStorage.setItem(DRAFT_STORE_KEY, JSON.stringify(store));
+    }
+
+    function draftScopeKey() {
+      const a = activeAssignment();
+      const { year, semester, period } = getTermValues();
+      if (!a || !year || !semester || !period) return null;
+      const user = teacherUsername || teacherName || "teacher";
+      return [user, a.Grade, a.GradeSection, a.Subject, year, semester, period].join("|");
+    }
+
+    function getScopedDrafts() {
+      const key = draftScopeKey();
+      if (!key) return {};
+      const store = readDraftStore();
+      return store[key] || {};
+    }
+
+    function setStudentDraft(studentId, marks) {
+      const key = draftScopeKey();
+      if (!key) return;
+      const store = readDraftStore();
+      if (!store[key]) store[key] = {};
+      store[key][String(studentId)] = {
+        ...marks,
+        updatedAt: new Date().toISOString(),
+      };
+      writeDraftStore(store);
+      refreshDraftBanner();
+    }
+
+    function clearStudentDraft(studentId) {
+      const key = draftScopeKey();
+      if (!key) return;
+      const store = readDraftStore();
+      if (!store[key]) return;
+      delete store[key][String(studentId)];
+      if (!Object.keys(store[key]).length) delete store[key];
+      writeDraftStore(store);
+      refreshDraftBanner();
+    }
+
+    function countScopedDrafts() {
+      return Object.keys(getScopedDrafts()).length;
+    }
+
+    function refreshDraftBanner() {
+      const banner = document.getElementById("draftBanner");
+      if (!banner) return;
+      const count = countScopedDrafts();
+      if (!count) {
+        banner.classList.remove("is-visible");
+        banner.innerHTML = "";
+        return;
+      }
+      banner.classList.add("is-visible");
+      banner.innerHTML = `<strong>${count} offline draft${count === 1 ? "" : "s"}</strong> stored on this device for the selected class/period.
+        ${isOnline() ? " Tap <em>Sync Drafts</em> to upload." : " You are offline — keep entering marks; sync when back online."}`;
+    }
+
+    function readMarksFromDom(studentId) {
+      return {
+        quizScore: document.getElementById(`q_${studentId}`)?.value.trim() || "",
+        classworkScore: document.getElementById(`c_${studentId}`)?.value.trim() || "",
+        examScore: document.getElementById(`e_${studentId}`)?.value.trim() || "",
+        totalMark: document.getElementById(`t_${studentId}`)?.value.trim() || "",
+      };
+    }
+
+    function applyMarksToDom(studentId, marks) {
+      const map = {
+        quizScore: `q_${studentId}`,
+        classworkScore: `c_${studentId}`,
+        examScore: `e_${studentId}`,
+        totalMark: `t_${studentId}`,
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (el && marks[key] != null) el.value = marks[key];
+      });
+    }
+
+    function saveCurrentRowsAsDrafts() {
+      const list = filteredStudents();
+      let saved = 0;
+      list.forEach((s) => {
+        const g = gradesByStudent[String(s.studentId)] || {};
+        if (g.IsPublished) return;
+        const marks = readMarksFromDom(s.studentId);
+        if (!marks.quizScore && !marks.classworkScore && !marks.examScore && !marks.totalMark) return;
+        setStudentDraft(s.studentId, marks);
+        const statusEl = document.getElementById(`st_${s.studentId}`);
+        if (statusEl) statusEl.innerHTML = `<span class="status-pill status-pill--draft">Draft (device)</span>`;
+        saved += 1;
+      });
+      refreshDraftBanner();
+      return saved;
+    }
+
+    function bindGradeInputDraftHandlers() {
+      // Handled via delegated listeners below (once).
+    }
+
+    const gradesPanel = document.getElementById("view-grades");
+    if (gradesPanel && !gradesPanel.dataset.draftBound) {
+      gradesPanel.dataset.draftBound = "1";
+      gradesPanel.addEventListener("change", (e) => {
+        const input = e.target.closest("[data-grade-input]");
+        if (!input) return;
+        const studentId = input.getAttribute("data-student-id");
+        if (!studentId) return;
+        const syncTo = input.getAttribute("data-sync-to");
+        if (syncTo) {
+          const target = document.getElementById(syncTo);
+          if (target) target.value = input.value;
+        }
+        const g = gradesByStudent[String(studentId)] || {};
+        if (g.IsPublished) return;
+        setStudentDraft(studentId, readMarksFromDom(studentId));
+        const statusHtml = `<span class="status-pill status-pill--draft">Draft (device)</span>`;
+        const statusEl = document.getElementById(`st_${studentId}`);
+        if (statusEl) statusEl.innerHTML = statusHtml;
+        const mobileStatus = document.getElementById(`st_mobile_${studentId}`);
+        if (mobileStatus) mobileStatus.innerHTML = statusHtml;
+      });
+      gradesPanel.addEventListener("input", (e) => {
+        const input = e.target.closest("[data-grade-input]");
+        if (!input) return;
+        const studentId = input.getAttribute("data-student-id");
+        const syncTo = input.getAttribute("data-sync-to");
+        if (syncTo) {
+          const target = document.getElementById(syncTo);
+          if (target) target.value = input.value;
+        } else if (studentId && input.id) {
+          const prefix = input.id.charAt(0);
+          const mobile = document.getElementById(`m${prefix}_${studentId}`);
+          if (mobile) mobile.value = input.value;
+        }
+      });
+    }
+
+    async function syncDraftsToServer() {
+      if (!isOnline()) {
+        PUI.error("Still offline. Drafts stay on this device until you reconnect.");
+        return;
+      }
+      const drafts = getScopedDrafts();
+      const ids = Object.keys(drafts);
+      if (!ids.length) {
+        PUI.info("No drafts to sync for this class/period.");
+        return;
+      }
+      setStatus(`Syncing ${ids.length} draft(s)...`);
+      let ok = 0;
+      let fail = 0;
+      for (const studentId of ids) {
+        applyMarksToDom(studentId, drafts[studentId]);
+        const saved = await saveOne(studentId, true, { fromDraftSync: true });
+        if (saved) ok += 1;
+        else fail += 1;
+      }
+      refreshDraftBanner();
+      if (fail) {
+        PUI.error(`Synced ${ok}, ${fail} still on device.`);
+        setStatus(`Synced ${ok} draft(s); ${fail} remain on this device.`, true);
+      } else {
+        PUI.success(`Synced ${ok} draft(s) to the school server.`);
+        setStatus(`Synced ${ok} draft(s). Awaiting admin publish.`);
+      }
+    }
 
     function setStatus(msg, isError) {
       const bar = document.getElementById("statusBar");
       bar.textContent = msg;
       bar.style.color = isError ? "var(--p-red-700)" : "";
+    }
+
+    function fillPeriodSelect(selectEl, semester, periods, placeholder, selected) {
+      if (window.ESEMI_GRADE_TERMS?.fillPeriodSelect) {
+        window.ESEMI_GRADE_TERMS.fillPeriodSelect(selectEl, semester, periods, placeholder, selected);
+        return;
+      }
+      fillSelect(selectEl, periods, placeholder, selected);
     }
 
     function fillSelect(selectEl, values, placeholder, selected) {
@@ -263,13 +896,391 @@
       const modal = document.getElementById("changePasswordModal");
       const closeBtn = document.getElementById("closeTeacherPasswordModalBtn");
       modal.classList.toggle("is-open", show);
-      if (closeBtn) closeBtn.style.display = show && mustChangePassword ? "none" : "";
+      // Always keep the × visible so staff can dismiss and continue working
+      if (closeBtn) {
+        closeBtn.hidden = false;
+        closeBtn.style.display = "flex";
+        closeBtn.removeAttribute("disabled");
+      }
       if (show) {
         document.getElementById("teacherCurrentPassword").value = "";
         document.getElementById("teacherNewPassword").value = "";
         document.getElementById("teacherConfirmPassword").value = "";
         document.getElementById("teacherPasswordFeedback").textContent = "";
       }
+    }
+
+    function dismissPasswordModal() {
+      localStorage.setItem("esemiTeacherMustChangePassword", "false");
+      showPasswordModal(false);
+    }
+
+    function activateGradesView() {
+      document.querySelectorAll("#teacherMenu .p-nav__btn").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.view === "grades");
+      });
+      document.querySelectorAll(".teacher-view").forEach((el) => {
+        el.classList.toggle("is-active", el.id === "view-grades");
+      });
+      document.getElementById("panelTitle").textContent = viewTitles.grades;
+    }
+
+    async function loadDashboard() {
+      const response = await fetch(`${API_BASE}/teacher/dashboard`, { headers: headers() });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not load dashboard.");
+      const stats = data.stats || {};
+      document.getElementById("teacherDashStats").innerHTML = `
+        <div class="teacher-dash-stat">
+          <div class="teacher-dash-stat__label">Active assignments</div>
+          <div class="teacher-dash-stat__value">${stats.assignmentCount ?? 0}</div>
+        </div>
+        <div class="teacher-dash-stat">
+          <div class="teacher-dash-stat__label">Unpublished grades</div>
+          <div class="teacher-dash-stat__value">${stats.unpublishedGradesCount ?? 0}</div>
+        </div>`;
+      const list = data.recentAssignments || [];
+      document.getElementById("teacherDashAssignments").innerHTML = list.length
+        ? list.map((a) => `
+            <article class="assignment-card">
+              <h4>${a.label}</h4>
+              <p class="p-muted">${a.academicYear ? `Academic year ${a.academicYear}` : "No default year"}</p>
+              <button class="p-btn p-btn--ghost p-btn--sm" type="button" data-dash-assignment="${a.id}" style="margin-top:var(--p-space-3);">Enter grades</button>
+            </article>`).join("")
+        : `<p class="p-muted">No assignments yet. Ask admin to assign classes.</p>`;
+      document.querySelectorAll("[data-dash-assignment]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectAssignment(btn.dataset.dashAssignment);
+          switchView("grades");
+        });
+      });
+      if (data.teacher?.fullName) {
+        loadedPhotoBase64 = data.teacher.photoBase64 || loadedPhotoBase64;
+        setWelcome(data.teacher.fullName, data.teacher.photoBase64 || loadedPhotoBase64);
+        localStorage.setItem("esemiTeacherName", data.teacher.fullName);
+      }
+      if (data.teacher?.username) {
+        teacherUsername = String(data.teacher.username).toLowerCase();
+        localStorage.setItem("esemiTeacherUsername", teacherUsername);
+      }
+    }
+
+    async function loadCalendar() {
+      const box = document.getElementById("teacherCalendarBox");
+      box.textContent = "Loading calendar...";
+      const response = await fetch(`${API_BASE}/teacher/calendar`, { headers: headers() });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not load calendar.");
+      const GT = window.ESEMI_GRADE_TERMS;
+      const terms = data.gradeTerms || [];
+      const events = data.announcements || data.schoolEvents || [];
+      const escapeHtml = (text) => String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+      const termsHtml = terms.length
+        ? terms.map((t) => {
+          const periodLabel = GT?.periodDisplayLabel
+            ? GT.periodDisplayLabel(t.semester, t.period)
+            : `S${t.semester} ${t.period}`;
+          const pending = t.unpublishedCount > 0
+            ? `<span class="status-pill status-pill--pending">${t.unpublishedCount} unpublished</span>`
+            : `<span class="status-pill status-pill--published">${t.entryCount} saved</span>`;
+          return `<div class="calendar-item"><strong>${escapeHtml(t.label)}</strong> · ${escapeHtml(t.academicYear)} · ${escapeHtml(periodLabel)} ${pending}</div>`;
+        }).join("")
+        : `<p class="p-muted">No grade terms recorded yet. Enter grades to populate this section.</p>`;
+      const eventsHtml = events.length
+        ? events.map((e) => {
+          const date = e.eventDate
+            ? new Date(e.eventDate + "T12:00:00").toLocaleDateString()
+            : "Date TBA";
+          return `<div class="calendar-item">
+            <strong>${escapeHtml(e.title)}</strong> · ${escapeHtml(date)}${e.venue ? ` · ${escapeHtml(e.venue)}` : ""}
+            ${e.description ? `<br /><span class="p-muted">${escapeHtml(e.description)}</span>` : ""}
+          </div>`;
+        }).join("")
+        : `<p class="p-muted">No published announcements yet. When admin publishes events to the home page, they appear here.</p>`;
+      box.innerHTML = `
+        <section class="calendar-section">
+          <h4>Announcements (home page)</h4>
+          ${eventsHtml}
+        </section>
+        <section class="calendar-section">
+          <h4>Your grade entry terms</h4>
+          ${termsHtml}
+        </section>`;
+    }
+
+    async function loadTeacherProfile() {
+      const response = await fetch(`${API_BASE}/teacher/profile`, { headers: headers() });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not load profile.");
+      const p = data.profile || {};
+      document.getElementById("profileFullName").value = p.fullName || "";
+      document.getElementById("profileEmail").value = p.email || "";
+      document.getElementById("profilePhone").value = p.phone || "";
+      document.getElementById("profilePhotoInput").value = "";
+      pendingPhotoBase64 = undefined;
+      loadedPhotoBase64 = p.photoBase64 || null;
+      renderTeacherPhotoPreview(loadedPhotoBase64);
+      setWelcome(p.fullName || teacherName, loadedPhotoBase64);
+      if (p.fullName) localStorage.setItem("esemiTeacherName", p.fullName);
+      if (p.username) {
+        teacherUsername = String(p.username).toLowerCase();
+        localStorage.setItem("esemiTeacherUsername", teacherUsername);
+      }
+    }
+
+    async function saveTeacherProfile(event) {
+      event.preventDefault();
+      const feedback = document.getElementById("teacherProfileFeedback");
+      feedback.textContent = "Saving...";
+      const body = {
+        fullName: document.getElementById("profileFullName").value.trim(),
+        email: document.getElementById("profileEmail").value.trim(),
+        phone: document.getElementById("profilePhone").value.trim(),
+      };
+      if (pendingPhotoBase64 !== undefined) {
+        body.photoBase64 = pendingPhotoBase64;
+      }
+      const response = await fetch(`${API_BASE}/teacher/profile`, {
+        method: "PUT",
+        headers: { ...headers(), "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        feedback.textContent = data.message || "Could not save profile.";
+        PUI.error(feedback.textContent);
+        return;
+      }
+      feedback.textContent = data.message || "Profile saved.";
+      const name = body.fullName;
+      if (pendingPhotoBase64 !== undefined) {
+        loadedPhotoBase64 = pendingPhotoBase64 || null;
+        pendingPhotoBase64 = undefined;
+        document.getElementById("profilePhotoInput").value = "";
+      }
+      if (name) localStorage.setItem("esemiTeacherName", name);
+      setWelcome(name || teacherName, loadedPhotoBase64);
+      renderTeacherPhotoPreview(loadedPhotoBase64);
+      PUI.success("Profile updated.");
+    }
+
+    function updateMissingGradesBanner(count, missingList = []) {
+      const banner = document.getElementById("missingGradesBanner");
+      lastMissingStudents = missingList || [];
+      if (!count) {
+        banner.style.display = "none";
+        banner.innerHTML = "";
+        return;
+      }
+      const a = activeAssignment();
+      const names = lastMissingStudents
+        .slice(0, 12)
+        .map((s) => `<li>${s.studentName || "Student"} (${s.studentId})</li>`)
+        .join("");
+      const more = lastMissingStudents.length > 12
+        ? `<li>+${lastMissingStudents.length - 12} more…</li>`
+        : "";
+      banner.style.display = "";
+      banner.innerHTML = `
+        <strong>Missing grades reminder</strong> — ${count} student${count === 1 ? "" : "s"} in
+        <em>${a ? assignmentLabel(a) : "this class"}</em> still have no mark for the selected period.
+        ${names ? `<ul>${names}${more}</ul>` : ""}
+        <div class="p-row" style="margin-top:var(--p-space-2);">
+          <button type="button" class="p-btn p-btn--warn p-btn--sm" id="filterMissingBtn">Show missing only</button>
+        </div>`;
+      document.getElementById("filterMissingBtn")?.addEventListener("click", () => {
+        showMissingOnly = true;
+        const chk = document.getElementById("showMissingOnlyChk");
+        if (chk) chk.checked = true;
+        renderGradeTable(filteredStudents());
+      });
+    }
+
+    async function refreshMissingGrades() {
+      const a = activeAssignment();
+      const { year, semester, period } = getTermValues();
+      missingGradeStudentIds = new Set();
+      updateMissingGradesBanner(0);
+      if (!a || !year || !semester || !period) return;
+      try {
+        const params = new URLSearchParams({
+          grade: a.Grade,
+          section: a.GradeSection,
+          subject: a.Subject,
+          academicYear: year,
+          semester,
+          period,
+        });
+        const response = await fetch(`${API_BASE}/teacher/missing-grades?${params.toString()}`, { headers: headers() });
+        const data = await response.json();
+        if (!response.ok) return;
+        (data.missing || []).forEach((row) => missingGradeStudentIds.add(String(row.studentId)));
+        updateMissingGradesBanner(data.missingCount || 0, data.missing || []);
+      } catch {
+        updateMissingGradesBanner(0);
+      }
+    }
+
+    function syncDashMissingSelects() {
+      if (!gradeFilterOptions) return;
+      const yearEl = document.getElementById("dashMissYear");
+      const semEl = document.getElementById("dashMissSemester");
+      const perEl = document.getElementById("dashMissPeriod");
+      if (!yearEl || !semEl || !perEl) return;
+
+      const years = [...(gradeFilterOptions.academicYears || [])];
+      const preferredYear = yearEl.value || gradeFilterOptions.defaultYear || years[0] || "";
+      fillSelect(yearEl, years, "Select year", preferredYear);
+      const year = yearEl.value;
+      let semesters = year ? (gradeFilterOptions.semestersByYear?.[year] || []) : [];
+      if (year && !semesters.length) semesters = [1, 2];
+      fillSelect(semEl, semesters, "Select semester", semEl.value || semesters[0] || "");
+      const semester = semEl.value;
+      let periods = year && semester
+        ? (gradeFilterOptions.periodsByYearSemester?.[`${year}|${semester}`] || [])
+        : [];
+      if (!periods.length && semester) {
+        periods = window.ESEMI_GRADE_TERMS?.CANONICAL_SEMESTER_PERIODS?.[Number(semester)] || [];
+      }
+      fillPeriodSelect(perEl, semester, periods, "Select period", perEl.value || periods[0] || "");
+    }
+
+    async function loadMissingGradesSummary() {
+      const box = document.getElementById("dashMissingBox");
+      const year = document.getElementById("dashMissYear").value;
+      const semester = document.getElementById("dashMissSemester").value;
+      const period = document.getElementById("dashMissPeriod").value;
+      if (!year || !semester || !period) {
+        box.textContent = "Select year, semester, and period, then check missing grades.";
+        return;
+      }
+      box.textContent = "Checking missing grades across your assigned classes...";
+      const params = new URLSearchParams({ academicYear: year, semester, period });
+      const response = await fetch(`${API_BASE}/teacher/missing-grades/summary?${params.toString()}`, { headers: headers() });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not load missing grades.");
+      const totalEl = document.getElementById("dashMissingTotal");
+      if (totalEl) totalEl.textContent = String(data.totalMissing ?? 0);
+
+      const classes = data.classes || [];
+      if (!classes.length) {
+        box.innerHTML = `<p class="p-muted">No assigned classes to check.</p>`;
+        return;
+      }
+      box.innerHTML = classes.map((c) => {
+        const alertClass = c.missingCount ? "is-alert" : "is-clear";
+        const names = (c.missing || []).slice(0, 8).map((s) =>
+          `<li>${s.studentName} (${s.studentId})</li>`
+        ).join("");
+        const more = (c.missing || []).length > 8
+          ? `<li>+${c.missing.length - 8} more…</li>`
+          : "";
+        return `<article class="missing-reminder-card ${alertClass}">
+          <div class="p-row" style="justify-content:space-between;align-items:flex-start;">
+            <div>
+              <strong>${c.label}</strong>
+              <div class="p-muted" style="font-size:0.8125rem;">${c.academicYear} · Sem ${c.semester || semester} · ${period}</div>
+            </div>
+            <span class="status-pill ${c.missingCount ? "status-pill--pending" : "status-pill--published"}">
+              ${c.missingCount ? `${c.missingCount} missing` : "Complete"}
+            </span>
+          </div>
+          ${c.missingCount ? `<ul style="margin:var(--p-space-2) 0 0;padding-left:1.15rem;font-size:0.875rem;">${names}${more}</ul>` : ""}
+          <button class="p-btn p-btn--ghost p-btn--sm" type="button" data-open-missing="${c.assignmentId}"
+            data-year="${c.academicYear}" data-semester="${semester}" data-period="${period}"
+            style="margin-top:var(--p-space-3);">Enter grades</button>
+        </article>`;
+      }).join("");
+
+      box.querySelectorAll("[data-open-missing]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.openMissing;
+          selectAssignment(id);
+          const yearEl = document.getElementById("gradeYear");
+          const semEl = document.getElementById("gradeSemester");
+          const perEl = document.getElementById("gradePeriod");
+          if (btn.dataset.year) {
+            if (![...yearEl.options].some((o) => o.value === btn.dataset.year)) {
+              yearEl.add(new Option(btn.dataset.year, btn.dataset.year));
+            }
+            yearEl.value = btn.dataset.year;
+          }
+          syncTermSelects(false);
+          if (btn.dataset.semester) semEl.value = btn.dataset.semester;
+          syncTermSelects(false);
+          if (btn.dataset.period) perEl.value = btn.dataset.period;
+          showMissingOnly = true;
+          const chk = document.getElementById("showMissingOnlyChk");
+          if (chk) chk.checked = true;
+          switchView("grades");
+          autoLoadStudentsIfReady().catch((e) => {
+            PUI.error(e.message);
+            setStatus(e.message, true);
+          });
+        });
+      });
+    }
+
+    async function runDashStudentSearch() {
+      const results = document.getElementById("dashStudentSearchResults");
+      const query = document.getElementById("dashStudentSearch").value.trim();
+      if (!query) {
+        results.textContent = "Enter a name or Student ID to find students in your assigned classes/subjects.";
+        return;
+      }
+      results.textContent = "Searching your assigned classes...";
+      const year = document.getElementById("dashMissYear")?.value || gradeFilterOptions?.defaultYear || "";
+      const params = new URLSearchParams({ query });
+      if (year) params.set("academicYear", year);
+      const response = await fetch(`${API_BASE}/teacher/students/search?${params.toString()}`, { headers: headers() });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Search failed.");
+      const matches = data.matches || [];
+      if (!matches.length) {
+        results.innerHTML = `<p class="p-muted">No students matching "<strong>${query}</strong>" in your assigned classes${year ? ` for ${year}` : ""}.</p>`;
+        return;
+      }
+      results.innerHTML = matches.map((m) => `
+        <div class="dash-search-hit">
+          <div>
+            <strong>${m.studentName}</strong> <span class="p-muted">(${m.studentId})</span><br />
+            <span class="p-muted" style="font-size:0.8125rem;">${m.label}${m.academicYear ? ` · ${m.academicYear}` : ""}</span>
+          </div>
+          <button class="p-btn p-btn--accent p-btn--sm" type="button"
+            data-jump-assignment="${m.assignmentId}"
+            data-jump-student="${m.studentId}"
+            data-jump-year="${m.academicYear || ""}">Open grades</button>
+        </div>
+      `).join("");
+      results.querySelectorAll("[data-jump-assignment]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectAssignment(btn.dataset.jumpAssignment);
+          if (btn.dataset.jumpYear) {
+            const yearEl = document.getElementById("gradeYear");
+            if (![...yearEl.options].some((o) => o.value === btn.dataset.jumpYear)) {
+              yearEl.add(new Option(btn.dataset.jumpYear, btn.dataset.jumpYear));
+            }
+            yearEl.value = btn.dataset.jumpYear;
+            syncTermSelects(false);
+          }
+          studentSearchQuery = btn.dataset.jumpStudent || "";
+          document.getElementById("studentSearch").value = studentSearchQuery;
+          switchView("grades");
+          autoLoadStudentsIfReady().catch((e) => {
+            PUI.error(e.message);
+            setStatus(e.message, true);
+          });
+        });
+      });
+    }
+
+    function studentHasGrade(g) {
+      if (!g) return false;
+      return g.QuizScore != null || g.ClassworkScore != null || g.ExamScore != null || g.TotalMark != null;
     }
 
     function switchView(view) {
@@ -280,7 +1291,99 @@
         el.classList.toggle("is-active", el.id === `view-${view}`);
       });
       document.getElementById("panelTitle").textContent = viewTitles[view] || "Teacher Portal";
-      if (view === "grades" && !gradeFilterOptions) loadGradeFilters();
+      if (view === "dashboard") {
+        syncDashMissingSelects();
+        loadDashboard().catch((e) => {
+          PUI.error(e.message);
+          setStatus(e.message, true);
+        });
+        loadMissingGradesSummary().catch(() => {});
+        return;
+      }
+      if (view === "calendar") {
+        loadCalendar().catch((e) => {
+          PUI.error(e.message);
+          setStatus(e.message, true);
+        });
+        return;
+      }
+      if (view === "profile") {
+        loadTeacherProfile().catch((e) => {
+          PUI.error(e.message);
+          setStatus(e.message, true);
+        });
+        return;
+      }
+      if (view === "grades") {
+        if (!gradeFilterOptions) {
+          loadGradeFilters().then(() => autoLoadStudentsIfReady()).catch((e) => {
+            PUI.error(e.message);
+            setStatus(e.message, true);
+          });
+          return;
+        }
+        if (!activeAssignmentId && assignments[0]) {
+          selectAssignment(assignments[0].ID);
+          return;
+        }
+        autoLoadStudentsIfReady();
+      }
+      if (view === "yearGrades") {
+        syncYearGradesYearSelect();
+        updateYearGradesAssignmentLabel();
+      }
+    }
+
+    function syncYearGradesYearSelect() {
+      if (!gradeFilterOptions) return;
+      const a = activeAssignment();
+      const yearEl = document.getElementById("yearGradesYear");
+      const classKey = a ? `${String(a.Grade).trim()}|${String(a.GradeSection).trim()}` : "";
+      const classYears = classKey ? (gradeFilterOptions.yearsForClass?.[classKey] || []) : [];
+      const yearOptions = [...(gradeFilterOptions.academicYears || [])];
+      classYears.forEach((y) => { if (!yearOptions.includes(y)) yearOptions.unshift(y); });
+      const preferred = yearEl.value || a?.AcademicYear || classYears[0] || gradeFilterOptions.defaultYear || "";
+      fillSelect(yearEl, yearOptions, "Select year", preferred);
+    }
+
+    function updateYearGradesAssignmentLabel() {
+      const a = activeAssignment();
+      const el = document.getElementById("yearGradesAssignmentLabel");
+      if (!a) {
+        el.textContent = "Select a class from the sidebar.";
+        return;
+      }
+      el.innerHTML = `Showing published year grades for <strong>${assignmentLabel(a)}</strong>.`;
+    }
+
+    async function loadYearGrades() {
+      try {
+        const a = activeAssignment();
+        if (!a) throw new Error("Select a class from the sidebar first.");
+        const academicYear = document.getElementById("yearGradesYear").value;
+        if (!academicYear) throw new Error("Select an academic year.");
+        setStatus("Loading year grades...", false);
+        const params = new URLSearchParams({
+          grade: String(a.Grade).trim(),
+          section: String(a.GradeSection).trim(),
+          subject: String(a.Subject).trim(),
+          academicYear,
+        });
+        const response = await fetch(`${API_BASE}/teacher/grades/year-summary?${params.toString()}`, { headers: headers() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Could not load year grades.");
+        const render = window.ESEMI_GRADE_TERMS?.renderYearGradesTable;
+        document.getElementById("yearGradesResults").innerHTML = render
+          ? render(data, {
+            emptyText: `No published grades for ${assignmentLabel(a)} in ${academicYear}.`,
+            notePrefix: `<strong>${academicYear}</strong> · ${a.Subject} — `,
+          })
+          : `<p class="p-muted">No data.</p>`;
+        setStatus(`Year grades loaded — ${data.rows?.length || 0} student(s).`, false);
+      } catch (error) {
+        setStatus(error.message, true);
+        PUI.error(error.message);
+      }
     }
 
     function renderAssignmentSubnav() {
@@ -314,48 +1417,214 @@
       el.innerHTML = `Recording grades for <strong>${assignmentLabel(a)}</strong>${a.AcademicYear ? ` · default year ${a.AcademicYear}` : ""}.`;
     }
 
-    function syncTermSelects() {
-      if (!gradeFilterOptions) return;
+    function syncTermSelects(resetForAssignment) {
       const yearEl = document.getElementById("gradeYear");
       const semesterEl = document.getElementById("gradeSemester");
       const periodEl = document.getElementById("gradePeriod");
-      const a = activeAssignment();
-      const preferredYear = yearEl.value || a?.AcademicYear || gradeFilterOptions.defaultYear || "";
+      if (!yearEl || !semesterEl || !periodEl) return;
 
-      fillSelect(yearEl, gradeFilterOptions.academicYears || [], "Select year", preferredYear);
+      const filters = gradeFilterOptions || {
+        academicYears: [],
+        semestersByYear: {},
+        periodsByYearSemester: {},
+        periodsByClassYearSemester: {},
+        yearsForClass: {},
+        defaultYear: "",
+      };
+      const a = activeAssignment();
+      const classKey = a ? `${String(a.Grade).trim()}|${String(a.GradeSection).trim()}` : "";
+      const classYears = classKey ? (filters.yearsForClass?.[classKey] || []) : [];
+
+      let preferredYear = "";
+      if (resetForAssignment && a) {
+        preferredYear = a.AcademicYear || classYears[0] || filters.defaultYear || "";
+      } else {
+        preferredYear = yearEl.value || a?.AcademicYear || classYears[0] || filters.defaultYear || "";
+      }
+
+      const yearOptions = [...(filters.academicYears || [])];
+      classYears.forEach((y) => { if (!yearOptions.includes(y)) yearOptions.unshift(y); });
+      if (preferredYear && !yearOptions.includes(preferredYear)) yearOptions.unshift(preferredYear);
+      // Keep a usable year list even when API returns nothing
+      if (!yearOptions.length) {
+        const fallbackYear = String(new Date().getFullYear());
+        yearOptions.push(`${fallbackYear}/${fallbackYear + 1}`, String(fallbackYear));
+        preferredYear = preferredYear || yearOptions[0];
+      }
+      fillSelect(yearEl, yearOptions, "Select year", preferredYear);
+
       const year = yearEl.value;
-      const semesters = year ? (gradeFilterOptions.semestersByYear?.[year] || []) : [];
-      fillSelect(semesterEl, semesters, "Select semester", semesterEl.value);
+      let semesters = year ? (filters.semestersByYear?.[year] || []) : [];
+      if (year && !semesters.length) semesters = [1, 2];
+      const preferredSemester = resetForAssignment
+        ? (semesters[0] || "")
+        : (semesterEl.value || semesters[0] || "");
+      fillSelect(semesterEl, semesters, "Select semester", preferredSemester);
       const semester = semesterEl.value;
 
       let periods = [];
       if (a && year && semester) {
-        const classKey = `${a.Grade}|${a.GradeSection}|${year}|${semester}`;
-        periods = gradeFilterOptions.periodsByClassYearSemester?.[classKey] || [];
+        const scopedKey = `${String(a.Grade).trim()}|${String(a.GradeSection).trim()}|${year}|${semester}`;
+        periods = filters.periodsByClassYearSemester?.[scopedKey] || [];
       }
       if (!periods.length && year && semester) {
-        periods = gradeFilterOptions.periodsByYearSemester?.[`${year}|${semester}`] || [];
+        periods = filters.periodsByYearSemester?.[`${year}|${semester}`] || [];
       }
-      fillSelect(periodEl, periods, "Select period", periodEl.value);
+      // Always fall back to the 8-period school model so period dropdown is never blank
+      if (!periods.length && semester) {
+        periods = window.ESEMI_GRADE_TERMS?.CANONICAL_SEMESTER_PERIODS?.[Number(semester)] || [];
+      }
+      const preferredPeriod = resetForAssignment
+        ? (periods[0] || "")
+        : (periodEl.value || periods[0] || "");
+      fillPeriodSelect(periodEl, semester, periods, "Select period", preferredPeriod);
+    }
+
+    function filteredStudents() {
+      let list = students;
+      if (showMissingOnly) {
+        list = list.filter((s) => {
+          const g = gradesByStudent[String(s.studentId)] || {};
+          return missingGradeStudentIds.has(String(s.studentId)) || !studentHasGrade(g);
+        });
+      }
+      const q = studentSearchQuery.trim().toLowerCase();
+      if (!q) return list;
+      return list.filter((s) =>
+        s.studentId.includes(q) || s.studentName.toLowerCase().includes(q)
+      );
+    }
+
+    function renderGradeTable(list) {
+      const tbody = document.getElementById("teacherGradesBody");
+      const cards = document.getElementById("teacherGradesCards");
+      const drafts = getScopedDrafts();
+
+      if (!list.length) {
+        const msg = studentSearchQuery.trim()
+          ? `No students matching "${studentSearchQuery.trim()}" in your assigned class/subject.`
+          : (showMissingOnly
+            ? "No missing grades for this period — all students have a mark."
+            : "No students found for this class and year.");
+        tbody.innerHTML = `<tr><td colspan="7" class="p-muted">${msg}</td></tr>`;
+        if (cards) cards.innerHTML = `<p class="p-muted">${msg}</p>`;
+        document.getElementById("saveAllBtn").disabled = true;
+        return;
+      }
+
+      tbody.innerHTML = list.map((s) => {
+        const g = gradesByStudent[String(s.studentId)] || {};
+        const draft = drafts[String(s.studentId)];
+        const quiz = draft?.quizScore ?? g.QuizScore ?? "";
+        const classwork = draft?.classworkScore ?? g.ClassworkScore ?? "";
+        const exam = draft?.examScore ?? g.ExamScore ?? "";
+        const total = draft?.totalMark ?? g.TotalMark ?? "";
+        const published = !!g.IsPublished;
+        const dis = published ? " disabled" : "";
+        const missing = missingGradeStudentIds.has(String(s.studentId)) || !studentHasGrade(g);
+        const rowClass = missing && !published ? " class=\"is-missing-grade\"" : "";
+        const status = published
+          ? statusBadge(g)
+          : (draft
+            ? `<span class="status-pill status-pill--draft">Draft (device)</span>`
+            : statusBadge(g));
+        return `<tr data-student-id="${s.studentId}"${rowClass}>
+          <td>${s.studentName} <span class="p-muted">(${s.studentId})</span>${missing && !published ? ' <span class="status-pill status-pill--empty">Missing</span>' : ""}</td>
+          <td><input class="p-input p-input--narrow" data-grade-input data-student-id="${s.studentId}" id="q_${s.studentId}" inputmode="decimal" value="${quiz}"${dis} /></td>
+          <td><input class="p-input p-input--narrow" data-grade-input data-student-id="${s.studentId}" id="c_${s.studentId}" inputmode="decimal" value="${classwork}"${dis} /></td>
+          <td><input class="p-input p-input--narrow" data-grade-input data-student-id="${s.studentId}" id="e_${s.studentId}" inputmode="decimal" value="${exam}"${dis} /></td>
+          <td><input class="p-input p-input--narrow" data-grade-input data-student-id="${s.studentId}" id="t_${s.studentId}" inputmode="decimal" value="${total}"${dis} /></td>
+          <td id="st_${s.studentId}">${status}</td>
+          <td><button class="p-btn p-btn--accent p-btn--sm" onclick="saveOne('${s.studentId}')" type="button"${published ? " disabled" : ""}>Save</button></td>
+        </tr>`;
+      }).join("");
+
+      if (cards) {
+        cards.innerHTML = list.map((s) => {
+          const g = gradesByStudent[String(s.studentId)] || {};
+          const draft = drafts[String(s.studentId)];
+          const quiz = draft?.quizScore ?? g.QuizScore ?? "";
+          const classwork = draft?.classworkScore ?? g.ClassworkScore ?? "";
+          const exam = draft?.examScore ?? g.ExamScore ?? "";
+          const total = draft?.totalMark ?? g.TotalMark ?? "";
+          const published = !!g.IsPublished;
+          const dis = published ? " disabled" : "";
+          const missing = missingGradeStudentIds.has(String(s.studentId)) || !studentHasGrade(g);
+          const status = published
+            ? statusBadge(g)
+            : (draft
+              ? `<span class="status-pill status-pill--draft">Draft (device)</span>`
+              : statusBadge(g));
+          return `<article class="grade-card${missing && !published ? " is-missing" : ""}" data-student-id="${s.studentId}">
+            <div class="grade-card__head">
+              <div>
+                <strong>${s.studentName}</strong>
+                <div class="p-muted" style="font-size:0.8125rem;">ID ${s.studentId}</div>
+              </div>
+              <div id="st_mobile_${s.studentId}">${status}</div>
+            </div>
+            <div class="grade-card__fields">
+              <div><label class="p-label" for="mq_${s.studentId}">Quiz</label>
+                <input class="p-input" data-grade-input data-student-id="${s.studentId}" data-sync-to="q_${s.studentId}" id="mq_${s.studentId}" inputmode="decimal" value="${quiz}"${dis} /></div>
+              <div><label class="p-label" for="mc_${s.studentId}">Classwork</label>
+                <input class="p-input" data-grade-input data-student-id="${s.studentId}" data-sync-to="c_${s.studentId}" id="mc_${s.studentId}" inputmode="decimal" value="${classwork}"${dis} /></div>
+              <div><label class="p-label" for="me_${s.studentId}">Exam</label>
+                <input class="p-input" data-grade-input data-student-id="${s.studentId}" data-sync-to="e_${s.studentId}" id="me_${s.studentId}" inputmode="decimal" value="${exam}"${dis} /></div>
+              <div><label class="p-label" for="mt_${s.studentId}">Total</label>
+                <input class="p-input" data-grade-input data-student-id="${s.studentId}" data-sync-to="t_${s.studentId}" id="mt_${s.studentId}" inputmode="decimal" value="${total}"${dis} /></div>
+            </div>
+            <button class="p-btn p-btn--accent" style="width:100%;margin-top:var(--p-space-3);min-height:2.75rem;" onclick="saveOne('${s.studentId}')" type="button"${published ? " disabled" : ""}>Save student</button>
+          </article>`;
+        }).join("");
+      }
+
+      document.getElementById("saveAllBtn").disabled = false;
+      bindGradeInputDraftHandlers();
+      refreshDraftBanner();
     }
 
     function clearGradeTable(message) {
       students = [];
+      gradesByStudent = {};
+      studentSearchQuery = "";
+      missingGradeStudentIds = new Set();
+      lastMissingStudents = [];
+      showMissingOnly = false;
+      updateMissingGradesBanner(0);
+      document.getElementById("studentSearch").value = "";
+      const chk = document.getElementById("showMissingOnlyChk");
+      if (chk) chk.checked = false;
       document.getElementById("saveAllBtn").disabled = true;
       document.getElementById("teacherGradesBody").innerHTML =
         `<tr><td colspan="7" class="p-muted">${message || "Choose a class, term, and load students."}</td></tr>`;
     }
 
+    async function autoLoadStudentsIfReady() {
+      const a = activeAssignment();
+      if (!a || !gradeFilterOptions) return;
+      syncTermSelects(false);
+      const { year, semester, period } = getTermValues();
+      if (year && semester && period) {
+        await loadStudents();
+      }
+    }
+
     function selectAssignment(id) {
-      if (String(id) === String(activeAssignmentId)) return;
       activeAssignmentId = String(id);
       renderAssignmentSubnav();
       updateActiveAssignmentLabel();
-      syncTermSelects();
-      clearGradeTable("Term updated — click Load Students to open the roster.");
-      switchView("grades");
+      syncTermSelects(true);
+      syncYearGradesYearSelect();
+      updateYearGradesAssignmentLabel();
+      studentSearchQuery = "";
+      document.getElementById("studentSearch").value = "";
+      activateGradesView();
       const a = activeAssignment();
-      setStatus(a ? `Switched to ${assignmentLabel(a)}.` : "Ready.");
+      setStatus(a ? `Opening grade sheet for ${assignmentLabel(a)}...` : "Ready.");
+      autoLoadStudentsIfReady().catch((e) => {
+        PUI.error(e.message);
+        setStatus(e.message, true);
+      });
     }
 
     async function loadGradeFilters() {
@@ -364,6 +1633,8 @@
       if (!response.ok) throw new Error(data.message || "Could not load term filters.");
       gradeFilterOptions = data;
       syncTermSelects();
+      syncYearGradesYearSelect();
+      syncDashMissingSelects();
     }
 
     async function loadAssignments() {
@@ -420,44 +1691,80 @@
 
       setStatus(`Loading ${assignmentLabel(a)} — ${year}, semester ${semester}, period ${period}...`);
 
-      const params = new URLSearchParams({ grade: a.Grade, section: a.GradeSection, academicYear: year });
+      const params = new URLSearchParams({
+        grade: a.Grade,
+        section: a.GradeSection,
+        subject: a.Subject,
+        academicYear: year,
+      });
+      if (studentSearchQuery.trim()) params.set("query", studentSearchQuery.trim());
+
       const studentResp = await fetch(`${API_BASE}/teacher/students?${params.toString()}`, { headers: headers() });
       const studentData = await studentResp.json();
       if (!studentResp.ok) throw new Error(studentData.message || "Could not load students.");
-      students = studentData.students || [];
 
+      if (studentData.academicYear && studentData.academicYear !== year) {
+        document.getElementById("gradeYear").value = studentData.academicYear;
+        setStatus(`No students for ${year}; switched to ${studentData.academicYear}.`);
+      }
+
+      students = studentData.students || [];
+      gradesByStudent = {};
+
+      const loadYear = document.getElementById("gradeYear").value || year;
       const existingResp = await fetch(`${API_BASE}/teacher/grades?` + new URLSearchParams({
         grade: a.Grade, section: a.GradeSection, subject: a.Subject,
-        academicYear: year, semester, period,
+        academicYear: loadYear, semester, period,
       }).toString(), { headers: headers() });
       const existingData = await existingResp.json();
       if (!existingResp.ok) throw new Error(existingData.message || "Could not load existing grades.");
-      const byStudent = {};
-      (existingData.grades || []).forEach((g) => { byStudent[String(g.StudentID)] = g; });
+      (existingData.grades || []).forEach((g) => { gradesByStudent[String(g.StudentID)] = g; });
 
-      const tbody = document.getElementById("teacherGradesBody");
-      tbody.innerHTML = students.length ? students.map((s) => {
-        const g = byStudent[s.studentId] || {};
-        const published = !!g.IsPublished;
-        const dis = published ? " disabled" : "";
-        return `<tr data-student-id="${s.studentId}">
-          <td>${s.studentName} <span class="p-muted">(${s.studentId})</span></td>
-          <td><input class="p-input p-input--narrow" id="q_${s.studentId}" value="${g.QuizScore ?? ""}"${dis} /></td>
-          <td><input class="p-input p-input--narrow" id="c_${s.studentId}" value="${g.ClassworkScore ?? ""}"${dis} /></td>
-          <td><input class="p-input p-input--narrow" id="e_${s.studentId}" value="${g.ExamScore ?? ""}"${dis} /></td>
-          <td><input class="p-input p-input--narrow" id="t_${s.studentId}" value="${g.TotalMark ?? ""}"${dis} /></td>
-          <td id="st_${s.studentId}">${statusBadge(g)}</td>
-          <td><button class="p-btn p-btn--accent p-btn--sm" onclick="saveOne('${s.studentId}')" type="button"${published ? " disabled" : ""}>Save</button></td>
-        </tr>`;
-      }).join("") : `<tr><td colspan="7" class="p-muted">No students found for this class and year.</td></tr>`;
+      const visible = filteredStudents();
+      renderGradeTable(visible);
+      await refreshMissingGrades();
+      refreshDraftBanner();
+      updateConnectionStatus();
 
-      document.getElementById("saveAllBtn").disabled = !students.length;
-      setStatus(students.length
-        ? `Loaded ${students.length} student(s) for ${assignmentLabel(a)}.`
-        : `No students in roster for ${assignmentLabel(a)}.`);
+      if (studentSearchQuery.trim() && !visible.length && students.length) {
+        setStatus(`No students matching "${studentSearchQuery.trim()}" in ${assignmentLabel(a)}.`, true);
+      } else if (!students.length) {
+        const hint = (studentData.availableYears || []).length
+          ? ` Try academic year: ${studentData.availableYears.join(", ")}.`
+          : "";
+        setStatus(`No students in roster for ${assignmentLabel(a)}.${hint}`, true);
+      } else {
+        setStatus(`Loaded ${students.length} student(s) for ${assignmentLabel(a)}${studentSearchQuery.trim() ? ` — showing ${visible.length} match(es)` : ""}.`);
+      }
     }
 
-    async function saveOne(studentId, quiet) {
+    function validateGradeInputs(studentId) {
+      const read = (id) => document.getElementById(id)?.value.trim() || "";
+      const parts = [
+        { name: "Quiz", value: read(`q_${studentId}`) },
+        { name: "Classwork", value: read(`c_${studentId}`) },
+        { name: "Exam", value: read(`e_${studentId}`) },
+        { name: "Total", value: read(`t_${studentId}`) },
+      ];
+      const numbers = [];
+      for (const part of parts) {
+        if (!part.value) continue;
+        const numeric = Number(part.value);
+        if (!Number.isFinite(numeric)) return `${part.name} must be a number.`;
+        if (numeric < 0 || numeric > 100) return `${part.name} must be between 0 and 100.`;
+        if (part.name !== "Total") numbers.push(numeric);
+      }
+      if (numbers.length >= 2 && parts[3].value) {
+        const total = Number(parts[3].value);
+        const sum = numbers.reduce((acc, n) => acc + n, 0);
+        if (Math.abs(sum - total) > 0.01) {
+          return `Total (${total}) must equal quiz + classwork + exam (${sum}).`;
+        }
+      }
+      return null;
+    }
+
+    async function saveOne(studentId, quiet, options = {}) {
       const a = activeAssignment();
       if (!a) return false;
       const { year, semester, period } = getTermValues();
@@ -466,6 +1773,13 @@
         return false;
       }
 
+      const validationError = validateGradeInputs(studentId);
+      if (validationError) {
+        if (!quiet) PUI.error(validationError);
+        return false;
+      }
+
+      const marks = readMarksFromDom(studentId);
       const payload = {
         studentId,
         grade: a.Grade,
@@ -474,37 +1788,74 @@
         academicYear: year,
         semester,
         period,
-        quizScore: document.getElementById(`q_${studentId}`).value.trim(),
-        classworkScore: document.getElementById(`c_${studentId}`).value.trim(),
-        examScore: document.getElementById(`e_${studentId}`).value.trim(),
-        totalMark: document.getElementById(`t_${studentId}`).value.trim(),
+        quizScore: marks.quizScore,
+        classworkScore: marks.classworkScore,
+        examScore: marks.examScore,
+        totalMark: marks.totalMark,
       };
 
-      const response = await fetch(`${API_BASE}/teacher/grades/upsert`, {
-        method: "POST",
-        headers: { ...headers(), "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        if (!quiet) PUI.error(data.message || "Save failed.");
-        return false;
+      // Offline: keep on device
+      if (!isOnline()) {
+        setStudentDraft(studentId, marks);
+        const statusEl = document.getElementById(`st_${studentId}`);
+        if (statusEl) statusEl.innerHTML = `<span class="status-pill status-pill--draft">Draft (offline)</span>`;
+        const mobileStatus = document.getElementById(`st_mobile_${studentId}`);
+        if (mobileStatus) mobileStatus.innerHTML = `<span class="status-pill status-pill--draft">Draft (offline)</span>`;
+        if (!quiet) PUI.info("Saved as offline draft on this device. Sync when online.");
+        return true;
       }
 
-      const statusEl = document.getElementById(`st_${studentId}`);
-      if (statusEl) {
-        statusEl.innerHTML = `<span class="status-pill status-pill--pending">Pending review</span>`;
+      try {
+        const response = await fetch(`${API_BASE}/teacher/grades/upsert`, {
+          method: "POST",
+          headers: { ...headers(), "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          setStudentDraft(studentId, marks);
+          if (!quiet) PUI.error((data.message || "Save failed.") + " Kept as device draft.");
+          return false;
+        }
+
+        clearStudentDraft(studentId);
+        gradesByStudent[String(studentId)] = {
+          ...(gradesByStudent[String(studentId)] || {}),
+          QuizScore: marks.quizScore === "" ? null : Number(marks.quizScore),
+          ClassworkScore: marks.classworkScore === "" ? null : Number(marks.classworkScore),
+          ExamScore: marks.examScore === "" ? null : Number(marks.examScore),
+          TotalMark: marks.totalMark === "" ? null : Number(marks.totalMark),
+          IsPublished: false,
+        };
+        const statusHtml = `<span class="status-pill status-pill--pending">Pending review</span>`;
+        const statusEl = document.getElementById(`st_${studentId}`);
+        if (statusEl) statusEl.innerHTML = statusHtml;
+        const mobileStatus = document.getElementById(`st_mobile_${studentId}`);
+        if (mobileStatus) mobileStatus.innerHTML = statusHtml;
+        if (!quiet) PUI.success("Saved — awaiting admin publish to student portal.");
+        return true;
+      } catch (err) {
+        setStudentDraft(studentId, marks);
+        const statusEl = document.getElementById(`st_${studentId}`);
+        if (statusEl) statusEl.innerHTML = `<span class="status-pill status-pill--draft">Draft (offline)</span>`;
+        if (!quiet) PUI.info("Network error — saved as offline draft on this device.");
+        return options.fromDraftSync ? false : true;
       }
-      if (!quiet) PUI.success("Saved — awaiting admin publish to student portal.");
-      return true;
     }
 
     async function saveAll() {
-      if (!students.length) return;
+      const list = filteredStudents();
+      if (!list.length) return;
+      if (!isOnline()) {
+        const n = saveCurrentRowsAsDrafts();
+        PUI.info(`Offline: saved ${n} draft(s) on this device.`);
+        setStatus(`Offline draft saved for ${n} student(s). Sync when online.`);
+        return;
+      }
       setStatus("Saving all grades...");
       let ok = 0;
       let fail = 0;
-      for (const s of students) {
+      for (const s of list) {
         const row = document.querySelector(`tr[data-student-id="${s.studentId}"] button`);
         if (row && row.disabled) continue;
         const saved = await saveOne(s.studentId, true);
@@ -512,12 +1863,13 @@
         else fail += 1;
       }
       if (fail) {
-        PUI.error(`Saved ${ok}, failed ${fail}.`);
+        PUI.error(`Saved ${ok}, failed ${fail} (failed ones kept as drafts if possible).`);
         setStatus(`Saved ${ok} grade(s); ${fail} could not be saved.`, true);
       } else {
         PUI.success(`Saved ${ok} grade(s). Awaiting admin publish.`);
         setStatus(`Saved ${ok} grade(s) for ${assignmentLabel(activeAssignment())}. Awaiting admin review.`);
       }
+      refreshDraftBanner();
     }
 
     async function changeTeacherPassword() {
@@ -554,18 +1906,185 @@
     document.querySelectorAll("#teacherMenu .p-nav__btn").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
-    document.getElementById("gradeYear").addEventListener("change", () => syncTermSelects());
-    document.getElementById("gradeSemester").addEventListener("change", () => syncTermSelects());
+    document.getElementById("gradeYear").addEventListener("change", () => {
+      // Rebuild semester/period from the selected year without losing the year choice
+      syncTermSelects(false);
+      autoLoadStudentsIfReady().catch((e) => {
+        PUI.error(e.message);
+        setStatus(e.message, true);
+      });
+    });
+    document.getElementById("gradeSemester").addEventListener("change", () => {
+      const yearEl = document.getElementById("gradeYear");
+      const semesterEl = document.getElementById("gradeSemester");
+      const periodEl = document.getElementById("gradePeriod");
+      const year = yearEl.value;
+      const semester = semesterEl.value;
+      const a = activeAssignment();
+      let periods = [];
+      if (a && year && semester) {
+        const scopedKey = `${String(a.Grade).trim()}|${String(a.GradeSection).trim()}|${year}|${semester}`;
+        periods = gradeFilterOptions?.periodsByClassYearSemester?.[scopedKey] || [];
+      }
+      if (!periods.length && year && semester) {
+        periods = gradeFilterOptions?.periodsByYearSemester?.[`${year}|${semester}`] || [];
+      }
+      if (!periods.length && semester) {
+        periods = window.ESEMI_GRADE_TERMS?.CANONICAL_SEMESTER_PERIODS?.[Number(semester)] || [];
+      }
+      fillPeriodSelect(periodEl, semester, periods, "Select period", periods[0] || "");
+      autoLoadStudentsIfReady().catch((e) => {
+        PUI.error(e.message);
+        setStatus(e.message, true);
+      });
+    });
+    document.getElementById("gradePeriod").addEventListener("change", () => {
+      autoLoadStudentsIfReady().catch((e) => {
+        PUI.error(e.message);
+        setStatus(e.message, true);
+      });
+    });
+    document.getElementById("profilePhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const feedback = document.getElementById("teacherProfileFeedback");
+      try {
+        if (!file) return;
+        const dataUrl = await readPhotoFile(file);
+        pendingPhotoBase64 = dataUrl;
+        renderTeacherPhotoPreview(dataUrl);
+        feedback.textContent = "Photo ready — click Save Profile to store it.";
+        feedback.style.color = "";
+      } catch (err) {
+        pendingPhotoBase64 = undefined;
+        e.target.value = "";
+        feedback.textContent = err.message;
+        feedback.style.color = "#991b1b";
+        PUI.error(err.message);
+      }
+    });
+    document.getElementById("clearTeacherPhotoBtn").addEventListener("click", () => {
+      pendingPhotoBase64 = null;
+      document.getElementById("profilePhotoInput").value = "";
+      renderTeacherPhotoPreview(null);
+      document.getElementById("teacherProfileFeedback").textContent = "Photo will be removed when you Save Profile.";
+    });
+    document.getElementById("loadYearGradesBtn").addEventListener("click", loadYearGrades);
     document.getElementById("loadStudentsBtn").addEventListener("click", () => {
       loadStudents().catch((e) => {
         PUI.error(e.message);
         setStatus(e.message, true);
       });
     });
+    document.getElementById("studentSearch").addEventListener("input", (e) => {
+      studentSearchQuery = e.target.value;
+      if (students.length) {
+        renderGradeTable(filteredStudents());
+        return;
+      }
+      if (studentSearchQuery.trim().length >= 1) {
+        loadStudents().catch((err) => {
+          PUI.error(err.message);
+          setStatus(err.message, true);
+        });
+      }
+    });
+    document.getElementById("studentSearch").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadStudents().catch((err) => {
+          PUI.error(err.message);
+          setStatus(err.message, true);
+        });
+      }
+    });
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      studentSearchQuery = "";
+      showMissingOnly = false;
+      document.getElementById("studentSearch").value = "";
+      const chk = document.getElementById("showMissingOnlyChk");
+      if (chk) chk.checked = false;
+      if (students.length) renderGradeTable(filteredStudents());
+      else autoLoadStudentsIfReady();
+    });
+    document.getElementById("showMissingOnlyChk")?.addEventListener("change", (e) => {
+      showMissingOnly = Boolean(e.target.checked);
+      renderGradeTable(filteredStudents());
+    });
+    document.getElementById("dashMissYear")?.addEventListener("change", () => {
+      syncDashMissingSelects();
+    });
+    document.getElementById("dashMissSemester")?.addEventListener("change", () => {
+      syncDashMissingSelects();
+    });
+    document.getElementById("dashMissRefreshBtn")?.addEventListener("click", () => {
+      loadMissingGradesSummary().catch((err) => {
+        PUI.error(err.message);
+        document.getElementById("dashMissingBox").textContent = err.message;
+      });
+    });
+    document.getElementById("dashStudentSearchBtn")?.addEventListener("click", () => {
+      runDashStudentSearch().catch((err) => {
+        PUI.error(err.message);
+        document.getElementById("dashStudentSearchResults").textContent = err.message;
+      });
+    });
+    document.getElementById("dashStudentSearch")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runDashStudentSearch().catch((err) => {
+          PUI.error(err.message);
+          document.getElementById("dashStudentSearchResults").textContent = err.message;
+        });
+      }
+    });
+    document.getElementById("dashStudentSearchClearBtn")?.addEventListener("click", () => {
+      document.getElementById("dashStudentSearch").value = "";
+      document.getElementById("dashStudentSearchResults").textContent =
+        "Enter a name or Student ID to find students in your assigned classes/subjects.";
+    });
     document.getElementById("saveAllBtn").addEventListener("click", saveAll);
+    document.getElementById("saveDraftsBtn")?.addEventListener("click", () => {
+      const n = saveCurrentRowsAsDrafts();
+      if (n) PUI.success(`Saved ${n} draft(s) on this device.`);
+      else PUI.info("Nothing to draft — enter marks first.");
+    });
+    document.getElementById("syncDraftsBtn")?.addEventListener("click", () => {
+      syncDraftsToServer().catch((err) => PUI.error(err.message));
+    });
+    document.getElementById("mobileSaveAllBtn")?.addEventListener("click", saveAll);
+    document.getElementById("mobileSaveDraftsBtn")?.addEventListener("click", () => {
+      const n = saveCurrentRowsAsDrafts();
+      if (n) PUI.success(`Saved ${n} draft(s) on this device.`);
+      else PUI.info("Nothing to draft — enter marks first.");
+    });
+    window.addEventListener("online", () => {
+      updateConnectionStatus();
+      refreshDraftBanner();
+      if (countScopedDrafts()) {
+        PUI.info("Back online. Tap Sync Drafts to upload saved marks.");
+      }
+    });
+    window.addEventListener("offline", () => {
+      updateConnectionStatus();
+      refreshDraftBanner();
+      PUI.info("You are offline. New grade entries will save as drafts on this device.");
+    });
+    updateConnectionStatus();
     document.getElementById("openTeacherPasswordBtn").addEventListener("click", () => showPasswordModal(true));
-    document.getElementById("closeTeacherPasswordModalBtn").addEventListener("click", () => showPasswordModal(false));
+    document.getElementById("closeTeacherPasswordModalBtn").addEventListener("click", () => dismissPasswordModal());
     document.getElementById("saveTeacherPasswordBtn").addEventListener("click", changeTeacherPassword);
+    document.getElementById("teacherHelpBtn").addEventListener("click", () => {
+      const active = document.querySelector("#teacherMenu .p-nav__btn.is-active");
+      const view = active?.dataset.view || "default";
+      const key = ["dashboard", "grades", "calendar", "profile"].includes(view) ? view : "default";
+      PortalHelp.show("teacher", key);
+    });
+    document.getElementById("teacherProfileForm").addEventListener("submit", (e) => {
+      saveTeacherProfile(e).catch((err) => {
+        document.getElementById("teacherProfileFeedback").textContent = err.message;
+        PUI.error(err.message);
+      });
+    });
     document.getElementById("logoutTeacherBtn").addEventListener("click", () => {
       localStorage.removeItem("esemiTeacherToken");
       localStorage.removeItem("esemiTeacherName");
@@ -575,9 +2094,19 @@
 
     if (mustChangePassword) showPasswordModal(true);
 
-    Promise.all([loadAssignments(), loadGradeFilters()])
-      .then(() => setStatus(assignments.length ? "Select a term and load students." : "No assignments on file."))
+    Promise.all([loadAssignments(), loadGradeFilters(), loadDashboard(), loadTeacherProfile().catch(() => null)])
+      .then(async () => {
+        syncTermSelects(true);
+        syncDashMissingSelects();
+        loadMissingGradesSummary().catch(() => {});
+        setStatus(assignments.length
+          ? `Ready — ${assignments.length} assignment(s) on file.`
+          : "No assignments on file.");
+      })
       .catch((e) => {
+        // Still seed dropdowns so the page is usable
+        syncTermSelects(true);
+        syncDashMissingSelects();
         PUI.error(e.message);
         setStatus(e.message, true);
       });

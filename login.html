@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Portal Login | ESEMI</title>
-  <meta name="description" content="Secure student portal login for ESEMI." />
+  <title>Portal Login | ESEMI</title>
+  <meta name="description" content="ESEMI portal login for students, teachers, and admin." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,11 +15,11 @@
   <main class="p-login-card">
     <div class="p-login-brand">
       <img src="assets/esemilogo.png" alt="ESEMI logo" />
-      <h1>ESEMI Student Portal</h1>
+      <h1>ESEMI Portal</h1>
     </div>
-    <p class="p-login-subtitle">Sign in with your Student ID and password.</p>
+    <p class="p-login-subtitle">Sign in to continue.</p>
     <form id="loginForm">
-      <label class="p-label" for="studentId">Student ID</label>
+      <label class="p-label" for="studentId">Login ID</label>
       <input class="p-input" id="studentId" name="studentId" autocomplete="username" required style="margin-bottom: var(--p-space-4);" />
       <label class="p-label" for="password">Password</label>
       <input class="p-input" id="password" name="password" type="password" autocomplete="current-password" required style="margin-bottom: var(--p-space-4);" />
@@ -29,9 +29,6 @@
       </div>
       <div id="loginMessage" class="p-message"></div>
     </form>
-    <p class="p-login-tip">
-      <strong>Students:</strong> Enter your Student ID number. On your first login, your password is the same as your Student ID. You can change it after signing in.
-    </p>
   </main>
 
   <div class="p-modal" id="adminRecoverModal" aria-hidden="true">
@@ -66,6 +63,10 @@
       messageEl.className = `p-message p-message--${type}`;
       messageEl.textContent = text;
       messageEl.style.display = "block";
+    }
+
+    if (new URLSearchParams(window.location.search).get("expired") === "1") {
+      showMessage("error", "Your admin session expired. Sign in again to open the dashboard.");
     }
 
     async function parseJsonResponse(response) {
@@ -155,10 +156,13 @@
     function resolveLoginType(identifier) {
       const value = identifier.trim();
       const lower = value.toLowerCase();
-      if (lower === "admin") return "admin";
-      if (lower === "teacher") return "teacher";
-      if (/^\d+$/.test(value)) return "student";
-      return "invalid";
+      if (lower === "admin") return { type: "admin" };
+      if (lower === "teacher") return { type: "teacher" };
+      if (/^\d+$/.test(value)) return { type: "student" };
+      return {
+        type: "invalid",
+        message: "Invalid login ID or password.",
+      };
     }
 
     form.addEventListener("submit", async (event) => {
@@ -166,12 +170,13 @@
       messageEl.style.display = "none";
       const studentId = document.getElementById("studentId").value.trim();
       const password = document.getElementById("password").value;
-      const loginType = resolveLoginType(studentId);
+      const loginResult = resolveLoginType(studentId);
+      const loginType = loginResult.type;
       loginBtn.disabled = true;
       loginBtn.textContent = "Signing in...";
       try {
         if (loginType === "invalid") {
-          throw new Error("Enter your numeric Student ID to sign in.");
+          throw new Error(loginResult.message);
         }
         if (loginType === "admin") {
           const adminResponse = await fetch(`${API_BASE}/admin/login`, {
@@ -197,6 +202,7 @@
           if (!teacherResponse.ok) throw new Error(teacherPayload.message || "Teacher login failed.");
           localStorage.setItem("esemiTeacherToken", teacherPayload.token);
           localStorage.setItem("esemiTeacherName", teacherPayload.fullName || teacherPayload.username || "Teacher");
+          localStorage.setItem("esemiTeacherUsername", String(teacherPayload.username || "").toLowerCase());
           localStorage.setItem("esemiTeacherMustChangePassword", String(Boolean(teacherPayload.mustChangePassword)));
           window.location.href = "teacher.html";
           return;
@@ -222,12 +228,12 @@
     });
 
     forgotBtn.addEventListener("click", () => {
-      const loginType = resolveLoginType(document.getElementById("studentId").value.trim());
-      if (loginType === "admin") {
+      const loginResult = resolveLoginType(document.getElementById("studentId").value.trim());
+      if (loginResult.type === "admin") {
         openAdminRecoverModal();
         return;
       }
-      PUI.info("Please contact the school admin office to reset your password.");
+      PUI.info("Contact the school office for password help.");
     });
 
     document.getElementById("confirmRecoverBtn").addEventListener("click", confirmAdminRecover);

@@ -8,8 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="portal-ui.css?v=2" />
-  <script src="portal-ui.js"></script>
+  <link rel="stylesheet" href="portal-ui.css?v=photo1" />
+  <script src="portal-ui.js?v=xss1"></script>
+  <script src="grade-terms.js?v=xss1"></script>
+  <script src="portal-help.js?v=photo1"></script>
+  <script src="honor-certificate-print.js?v=4"></script>
+  <script src="student-profile-fields.js?v=photo1"></script>
   <style>
     .finance-grid {
       display: grid;
@@ -53,24 +57,104 @@
       margin: -1px;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
+    60|      white-space: nowrap;
       border: 0;
     }
     .p-photo-picker__preview {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: var(--p-space-3);
       margin-bottom: var(--p-space-3);
-      min-height: 48px;
+      min-height: 160px;
+      border: 1px dashed var(--p-border-strong);
+      border-radius: var(--p-radius-md);
+      background: var(--p-bg-subtle);
+      overflow: hidden;
     }
     .p-photo-picker__preview img {
-      width: 72px;
-      height: 72px;
+      width: 160px;
+      height: 160px;
       object-fit: cover;
       border-radius: var(--p-radius-md);
       border: 1px solid var(--p-red-200);
     }
+    .p-photo-picker__empty {
+      color: var(--p-text-muted);
+      font-size: 0.875rem;
+      text-align: center;
+      padding: var(--p-space-4);
+    }
+    .sp-image-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 96px;
+      margin-bottom: var(--p-space-2);
+      border: 1px dashed var(--p-border);
+      border-radius: var(--p-radius-md);
+      background: var(--p-bg-subtle);
+      overflow: hidden;
+    }
+    .sp-image-preview__img {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: var(--p-radius-sm);
+    }
+    .sp-image-preview__empty {
+      font-size: 0.8125rem;
+      color: var(--p-text-muted);
+      padding: var(--p-space-3);
+      text-align: center;
+    }
     .p-avatar--filled.is-clickable { cursor: pointer; }
+    .honor-cert-section { margin-top: var(--p-space-6); }
+    .honor-cert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: var(--p-space-4);
+      margin-top: var(--p-space-4);
+    }
+    .honor-cert-card {
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-lg);
+      padding: var(--p-space-4) var(--p-space-5);
+      background: linear-gradient(145deg, #fff 0%, #fef2f2 100%);
+    }
+    .honor-cert-card--high {
+      border-color: #f59e0b;
+      background: linear-gradient(145deg, #fff 0%, #fffbeb 100%);
+    }
+    .honor-cert-card h4 { margin: 0 0 var(--p-space-2); font-size: 1rem; }
+    .honor-cert-card .honor-cert-meta { font-size: 0.8125rem; color: var(--p-text-muted); margin-bottom: var(--p-space-3); }
+    .honor-cert-card .honor-cert-avg { font-size: 1.25rem; font-weight: 700; color: var(--p-red-700); }
+    .schedule-card {
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-lg);
+      padding: var(--p-space-5);
+      margin-bottom: var(--p-space-4);
+      background: var(--p-surface);
+    }
+    .schedule-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-3);
+      margin-top: var(--p-space-4);
+    }
+    .schedule-preview { margin-top: var(--p-space-4); }
+    @media (max-width: 768px) {
+      .schedule-preview { display: none; }
+    }
+    .announcement-card {
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius-md);
+      padding: var(--p-space-4) var(--p-space-5);
+      margin-bottom: var(--p-space-3);
+      background: var(--p-surface);
+    }
+    .announcement-card h4 { margin: 0 0 var(--p-space-2); }
+    .announcement-card__date { font-size: 0.8125rem; color: var(--p-text-muted); margin-bottom: var(--p-space-2); }
   </style>
 </head>
 <body class="p-portal">
@@ -83,8 +167,10 @@
       <nav class="p-nav" id="menu">
         <button class="p-nav__btn is-active" data-view="overview">Overview</button>
         <button class="p-nav__btn" data-view="profile">Profile</button>
-        <button class="p-nav__btn" data-view="grades">Grades</button>
+        <button class="p-nav__btn" data-view="grades">Grades by Period</button>
+        <button class="p-nav__btn" data-view="yearGrades">Year Grades</button>
         <button class="p-nav__btn" data-view="schedule">Class Schedule</button>
+        <button class="p-nav__btn" data-view="announcements">Announcements</button>
         <button class="p-nav__btn" data-view="finance">Finance</button>
         <button class="p-nav__btn" data-view="classHonor">Class Honor Roll</button>
         <button class="p-nav__btn" data-view="schoolHonor">School Honor List</button>
@@ -94,7 +180,10 @@
     <main class="p-main">
       <header class="p-page-header">
         <h2>Student Portal</h2>
-        <button class="p-btn p-btn--ghost p-btn--sm" id="logoutBtn">Sign out</button>
+        <div class="p-row">
+          <button class="p-btn p-btn--ghost p-btn--sm" id="studentHelpBtn" type="button">Help</button>
+          <button class="p-btn p-btn--ghost p-btn--sm" id="logoutBtn">Sign out</button>
+        </div>
       </header>
 
       <section class="p-stats">
@@ -120,11 +209,11 @@
 
   <div class="p-modal password-modal" id="passwordModal">
     <div class="p-modal__box">
-      <button class="p-modal__close" id="closePasswordModalBtn" type="button" aria-label="Close">&times;</button>
-      <h4>Update your password</h4>
-      <p class="p-muted">Your account uses the default password. Choose a new one or keep it for now.</p>
+      <button class="p-modal__close" id="closePasswordModalBtn" type="button" aria-label="Close" title="Close">&times;</button>
+      <h4 style="padding-right: 2rem;">Update your password</h4>
+      <p class="p-muted">For security, please set a new password. You can close this and change it later from your profile.</p>
       <div style="margin: var(--p-space-4) 0;"><input class="p-input" id="currentPassword" type="password" placeholder="Current password" /></div>
-      <div style="margin-bottom: var(--p-space-4);"><input class="p-input" id="newPassword" type="password" placeholder="New password (min 6 chars)" /></div>
+      <div style="margin-bottom: var(--p-space-4);"><input class="p-input" id="newPassword" type="password" placeholder="New password (min 8 chars, not Student ID)" /></div>
       <div style="margin-bottom: var(--p-space-4);"><input class="p-input" id="confirmPassword" type="password" placeholder="Confirm new password" /></div>
       <div class="btn-row">
         <button class="p-btn p-btn--accent" id="changePasswordBtn">Change Password</button>
@@ -134,28 +223,10 @@
     </div>
   </div>
   <div class="p-modal edit-modal" id="editProfileModal">
-    <div class="p-modal__box p-modal__box--wide">
+    <div class="p-modal__box p-modal__box--wide p-modal__box--scroll">
       <h4 style="margin:0 0 var(--p-space-4);">Edit My Profile</h4>
-      <div class="p-form-grid">
-        <div><label class="p-label">Nationality</label><input class="p-input" id="editNationality" /></div>
-        <div><label class="p-label">Address</label><input class="p-input" id="editAddress" /></div>
-        <div><label class="p-label">Father Name</label><input class="p-input" id="editFatherName" /></div>
-        <div><label class="p-label">Father Contact</label><input class="p-input" id="editFatherContact" /></div>
-        <div><label class="p-label">Mother Name</label><input class="p-input" id="editMotherName" /></div>
-        <div><label class="p-label">Mother Contact</label><input class="p-input" id="editMotherContact" /></div>
-        <div><label class="p-label">Emergency Contact Name</label><input class="p-input" id="editEmergencyName" /></div>
-        <div><label class="p-label">Emergency Contact No</label><input class="p-input" id="editEmergencyNo" /></div>
-        <div><label class="p-label">Home Phone</label><input class="p-input" id="editHomePhone" /></div>
-        <div class="p-photo-picker" style="grid-column: 1 / -1;">
-          <label class="p-label">Profile photo</label>
-          <div class="p-photo-picker__preview" id="editPhotoPreview"><span class="p-muted">No new photo selected</span></div>
-          <div class="btn-row">
-            <button type="button" class="p-btn p-btn--accent p-btn--sm" id="takePhotoBtn">Take photo</button>
-            <button type="button" class="p-btn p-btn--ghost p-btn--sm" id="chooseAlbumBtn">Choose from album</button>
-          </div>
-          <p class="p-muted" style="margin: var(--p-space-2) 0 0; font-size: 0.8125rem;">On your phone, Take photo opens the camera and Choose from album opens your photo library.</p>
-        </div>
-      </div>
+      <p class="p-muted" style="margin:0 0 var(--p-space-4);font-size:0.875rem;">Your name is managed by the school office. You can update your photo, contact, and family details here. School documents (recommendation, transcript, etc.) are managed by admin only.</p>
+      <div id="editProfileFieldsHost"></div>
       <div class="btn-row" style="margin-top: var(--p-space-4);">
         <button class="p-btn p-btn--accent" id="saveProfileBtn">Save Changes</button>
         <button class="p-btn p-btn--ghost" id="cancelProfileBtn">Cancel</button>
@@ -163,10 +234,26 @@
       <p class="p-muted" id="editProfileFeedback" style="margin-top: var(--p-space-3);"></p>
     </div>
   </div>
-
-  <!-- Hidden inputs for mobile camera + photo album (must stay in DOM) -->
-  <input type="file" id="photoPickCamera" class="p-photo-input-hidden" accept="image/*" capture="user" tabindex="-1" aria-hidden="true" />
-  <input type="file" id="photoPickAlbum" class="p-photo-input-hidden" accept="image/*" tabindex="-1" aria-hidden="true" />
+  <div class="p-modal" id="photoUploadModal">
+    <div class="p-modal__box">
+      <h4 style="margin:0 0 var(--p-space-3);">Profile photo</h4>
+      <p class="p-muted" style="margin:0 0 var(--p-space-4);font-size:0.875rem;">On a phone, use <strong>Take photo</strong> or <strong>Choose photo</strong> from your gallery. On a laptop, pick an image file. Photos are compressed automatically before upload.</p>
+      <div class="p-photo-picker__preview" id="photoUploadPreview">
+        <span class="p-photo-picker__empty">No photo selected yet</span>
+      </div>
+      <div class="p-photo-actions" style="margin-bottom: var(--p-space-4);">
+        <label class="p-btn p-btn--soft" for="photoUploadGalleryInput">Choose photo</label>
+        <label class="p-btn p-btn--ghost" for="photoUploadCameraInput">Take photo</label>
+      </div>
+      <input type="file" id="photoUploadGalleryInput" class="p-photo-input-hidden" accept="image/*" />
+      <input type="file" id="photoUploadCameraInput" class="p-photo-input-hidden" accept="image/*" capture="environment" />
+      <div class="btn-row">
+        <button class="p-btn p-btn--accent" id="savePhotoUploadBtn" type="button">Save photo</button>
+        <button class="p-btn p-btn--ghost" id="cancelPhotoUploadBtn" type="button">Cancel</button>
+      </div>
+      <p class="p-muted" id="photoUploadFeedback" style="margin-top: var(--p-space-3);"></p>
+    </div>
+  </div>
 
   <script>
     const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
@@ -181,9 +268,7 @@
     const filterSemester = document.getElementById("filterSemester");
     const filterPeriod = document.getElementById("filterPeriod");
     let termOptions = { years: [], semestersByYear: {}, periodsByYearSemester: {} };
-    let state = { profile: null, currentView: "overview", classHonorMeta: null, schoolHonorMeta: null };
-    let pendingPhotoFile = null;
-    let pendingPhotoPreviewUrl = null;
+    let state = { profile: null, currentView: "overview", classHonorMeta: null, schoolHonorMeta: null, honorCertificates: null };
 
     if (!token) window.location.href = "login.html";
 
@@ -217,18 +302,44 @@
       return data;
     }
 
+    function escapeHtml(text) {
+      if (window.PUI?.escapeHtml) return window.PUI.escapeHtml(text);
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safePhotoSrc(photoBase64) {
+      const raw = String(photoBase64 || "").trim();
+      if (!raw) return "";
+      if (/^data:image\/(jpeg|jpg|png|gif|webp);base64,/i.test(raw)) return raw;
+      if (/^[A-Za-z0-9+/=\s]+$/.test(raw) && !raw.includes("<")) {
+        return `data:image/jpeg;base64,${raw.replace(/\s+/g, "")}`;
+      }
+      return "";
+    }
+
+    function safeUploadUrl(urlPath) {
+      const raw = String(urlPath || "").trim();
+      if (!raw.startsWith("/uploads/")) return "";
+      if (/[<>"']/.test(raw) || raw.includes("..")) return "";
+      return `${FILE_BASE}${raw}`;
+    }
+
     function hasStudentPhoto(profile) {
-      return Boolean(String(profile?.photoBase64 || "").trim());
+      return Boolean(safePhotoSrc(profile?.photoBase64));
     }
 
     function renderStudentAvatar(profile, { clickable = false } = {}) {
-      if (hasStudentPhoto(profile)) {
-        const raw = String(profile.photoBase64);
-        const src = raw.startsWith("data:image") ? raw : `data:image/jpeg;base64,${raw}`;
+      const src = safePhotoSrc(profile?.photoBase64);
+      if (src) {
         const clickAttrs = clickable
           ? ` id="avatarUploadTrigger" class="p-avatar p-avatar--filled is-clickable" role="button" tabindex="0" aria-label="Change profile photo"`
           : ` class="p-avatar p-avatar--filled"`;
-        return `<img${clickAttrs} src="${src}" alt="Your profile photo" />`;
+        return `<img${clickAttrs} src="${escapeHtml(src)}" alt="Your profile photo" />`;
       }
       const clickAttrs = clickable ? ` id="avatarUploadTrigger" role="button" tabindex="0" aria-label="Add profile photo"` : "";
       return `
@@ -238,95 +349,113 @@
         </div>`;
     }
 
-    function revokePhotoPreviewUrl() {
-      if (pendingPhotoPreviewUrl) {
-        URL.revokeObjectURL(pendingPhotoPreviewUrl);
-        pendingPhotoPreviewUrl = null;
-      }
-    }
-
-    function updatePhotoPreview(file) {
-      const preview = document.getElementById("editPhotoPreview");
-      if (!preview) return;
-      revokePhotoPreviewUrl();
-      if (!file) {
-        preview.innerHTML = "<span class=\"p-muted\">No new photo selected</span>";
-        return;
-      }
-      pendingPhotoPreviewUrl = URL.createObjectURL(file);
-      preview.innerHTML = `<img src="${pendingPhotoPreviewUrl}" alt="Selected photo preview" /><span class="p-muted">${file.name || "Selected image"}</span>`;
-    }
-
-    function clearPendingPhoto() {
-      pendingPhotoFile = null;
-      updatePhotoPreview(null);
-    }
-
-    function triggerPhotoInput(mode) {
-      const input = document.getElementById(mode === "camera" ? "photoPickCamera" : "photoPickAlbum");
-      if (!input) return;
-      input.value = "";
-      input.click();
-    }
-
-    async function handlePhotoSelected(file) {
-      if (!file) return;
-      if (!String(file.type || "").startsWith("image/")) {
-        throw new Error("Please choose an image file.");
-      }
-      if (file.size > 4 * 1024 * 1024) {
-        throw new Error("Photo is too large. Please use an image under 4 MB.");
-      }
-      pendingPhotoFile = file;
-      updatePhotoPreview(file);
-      if (!editProfileModal.classList.contains("is-open")) {
-        openEditProfile({ keepPhoto: true });
-      }
-      const feedback = document.getElementById("editProfileFeedback");
-      if (feedback) {
-        feedback.textContent = "Photo selected. Tap Save Changes to update your profile.";
-        feedback.style.color = "#047857";
-      }
-    }
-
     function openPhotoPicker() {
-      openEditProfile({ keepPhoto: true, focusPhoto: true });
-    }
-
-    function bindPhotoInputs() {
-      document.getElementById("takePhotoBtn")?.addEventListener("click", () => triggerPhotoInput("camera"));
-      document.getElementById("chooseAlbumBtn")?.addEventListener("click", () => triggerPhotoInput("album"));
-
-      ["photoPickCamera", "photoPickAlbum"].forEach((id) => {
-        document.getElementById(id)?.addEventListener("change", async (event) => {
-          const file = event.target.files?.[0];
-          try {
-            await handlePhotoSelected(file);
-          } catch (error) {
-            const feedback = document.getElementById("editProfileFeedback");
-            if (feedback) {
-              feedback.textContent = error.message;
-              feedback.style.color = "var(--p-accent)";
-            } else {
-              PUI.error(error.message);
-            }
-          }
-        });
-      });
+      openPhotoUploadModal();
     }
 
     function bindAvatarUploadTrigger() {
       const trigger = document.getElementById("avatarUploadTrigger");
-      if (trigger) {
-        trigger.addEventListener("click", openPhotoPicker);
-        trigger.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openPhotoPicker();
-          }
-        });
+      if (!trigger) return;
+      const onActivate = (e) => {
+        if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+        if (e.type === "keydown") e.preventDefault();
+        openPhotoPicker();
+      };
+      trigger.addEventListener("click", onActivate);
+      trigger.addEventListener("keydown", onActivate);
+    }
+
+    const photoUploadModal = document.getElementById("photoUploadModal");
+    const photoUploadPreview = document.getElementById("photoUploadPreview");
+    const photoUploadFeedback = document.getElementById("photoUploadFeedback");
+    const photoUploadGalleryInput = document.getElementById("photoUploadGalleryInput");
+    const photoUploadCameraInput = document.getElementById("photoUploadCameraInput");
+    let pendingPhotoFile = null;
+    let pendingPhotoObjectUrl = "";
+
+    function clearPendingPhotoSelection() {
+      pendingPhotoFile = null;
+      if (pendingPhotoObjectUrl) {
+        URL.revokeObjectURL(pendingPhotoObjectUrl);
+        pendingPhotoObjectUrl = "";
+      }
+      if (photoUploadGalleryInput) photoUploadGalleryInput.value = "";
+      if (photoUploadCameraInput) photoUploadCameraInput.value = "";
+    }
+
+    function renderPhotoUploadPreview(src, emptyText) {
+      if (!photoUploadPreview) return;
+      if (src) {
+        photoUploadPreview.innerHTML = `<img src="${escapeHtml(src)}" alt="Selected profile photo" />`;
+      } else {
+        photoUploadPreview.innerHTML = `<span class="p-photo-picker__empty">${escapeHtml(emptyText || "No photo selected yet")}</span>`;
       }
     }
+
+    function openPhotoUploadModal() {
+      clearPendingPhotoSelection();
+      const existing = safePhotoSrc(state.profile?.photoBase64);
+      renderPhotoUploadPreview(existing, existing ? "Current photo — choose a new one to replace" : "No photo yet — choose or take one");
+      if (photoUploadFeedback) {
+        photoUploadFeedback.textContent = "";
+        photoUploadFeedback.style.color = "";
+      }
+      photoUploadModal.classList.add("is-open");
+    }
+
+    function closePhotoUploadModal() {
+      photoUploadModal.classList.remove("is-open");
+      clearPendingPhotoSelection();
+    }
+
+    function onPhotoFileChosen(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      pendingPhotoFile = file;
+      if (pendingPhotoObjectUrl) URL.revokeObjectURL(pendingPhotoObjectUrl);
+      pendingPhotoObjectUrl = URL.createObjectURL(file);
+      renderPhotoUploadPreview(pendingPhotoObjectUrl);
+      if (input === photoUploadGalleryInput && photoUploadCameraInput) photoUploadCameraInput.value = "";
+      if (input === photoUploadCameraInput && photoUploadGalleryInput) photoUploadGalleryInput.value = "";
+      if (photoUploadFeedback) {
+        photoUploadFeedback.textContent = "Photo ready — tap Save photo to upload.";
+        photoUploadFeedback.style.color = "";
+      }
+    }
+
+    async function savePhotoUpload() {
+      const SP = window.ESEMI_STUDENT_PROFILE;
+      const saveBtn = document.getElementById("savePhotoUploadBtn");
+      try {
+        if (!pendingPhotoFile) throw new Error("Choose or take a photo first.");
+        if (!SP?.readAndCompressImage) throw new Error("Photo uploader is not loaded. Refresh the page.");
+        photoUploadFeedback.textContent = "Uploading...";
+        photoUploadFeedback.style.color = "";
+        saveBtn.disabled = true;
+        const photoBase64 = await SP.readAndCompressImage(pendingPhotoFile);
+        const data = await apiFetch("/student/profile", {
+          method: "PUT",
+          body: JSON.stringify({ photoBase64 }),
+        });
+        if (data.profile) {
+          applyProfile(data.profile);
+        } else {
+          await loadProfile();
+        }
+        closePhotoUploadModal();
+        refreshCurrentView();
+      } catch (error) {
+        photoUploadFeedback.textContent = error.message;
+        photoUploadFeedback.style.color = "var(--p-accent)";
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    photoUploadGalleryInput?.addEventListener("change", () => onPhotoFileChosen(photoUploadGalleryInput));
+    photoUploadCameraInput?.addEventListener("change", () => onPhotoFileChosen(photoUploadCameraInput));
+    document.getElementById("savePhotoUploadBtn")?.addEventListener("click", savePhotoUpload);
+    document.getElementById("cancelPhotoUploadBtn")?.addEventListener("click", closePhotoUploadModal);
 
     function gradeLetter(score) {
       if (score == null) return "-";
@@ -338,27 +467,53 @@
     }
 
     function fillSelect(select, options, label) {
-      select.innerHTML = `<option value="">${label}</option>` + options.map((item) => `<option value="${item}">${item}</option>`).join("");
+      select.innerHTML = `<option value="">${escapeHtml(label)}</option>` + options.map((item) => {
+        const value = String(item);
+        return `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`;
+      }).join("");
     }
 
-    function refreshTermSelectors() {
+    function refreshTermSelectors({
+      preserveYear = true,
+      preserveSemester = true,
+      preservePeriod = true,
+    } = {}) {
+      const GT = window.ESEMI_GRADE_TERMS;
       const years = termOptions.years || [];
-      fillSelect(filterYear, years, "Year");
+      const prevYear = preserveYear ? String(filterYear.value || "") : "";
+      const prevSemester = preserveSemester ? String(filterSemester.value || "") : "";
+      const prevPeriod = preservePeriod ? String(filterPeriod.value || "") : "";
 
-      const selectedYear = filterYear.value || years[0] || "";
+      fillSelect(filterYear, years, "Year");
+      const yearValues = years.map(String);
+      const selectedYear = (prevYear && yearValues.includes(prevYear))
+        ? prevYear
+        : (years[0] != null ? String(years[0]) : "");
       if (selectedYear) filterYear.value = selectedYear;
 
       const semesters = termOptions.semestersByYear?.[selectedYear] || [];
       fillSelect(filterSemester, semesters, "Semester");
-
-      const selectedSemester = filterSemester.value || (semesters[0] != null ? String(semesters[0]) : "");
+      const semesterValues = semesters.map(String);
+      // Keep the user's semester choice; do not fall back to index 0 after a rebuild.
+      const selectedSemester = (prevSemester && semesterValues.includes(prevSemester))
+        ? prevSemester
+        : (semesters[0] != null ? String(semesters[0]) : "");
       if (selectedSemester) filterSemester.value = selectedSemester;
 
-      const periods = termOptions.periodsByYearSemester?.[`${selectedYear}|${selectedSemester}`] || [];
-      fillSelect(filterPeriod, periods, "Period");
-
-      const selectedPeriod = filterPeriod.value || periods[0] || "";
-      if (selectedPeriod) filterPeriod.value = selectedPeriod;
+      let periods = termOptions.periodsByYearSemester?.[`${selectedYear}|${selectedSemester}`] || [];
+      if (!periods.length && selectedSemester && GT?.CANONICAL_SEMESTER_PERIODS) {
+        periods = GT.CANONICAL_SEMESTER_PERIODS[Number(selectedSemester)] || [];
+      }
+      const periodValues = periods.map(String);
+      const selectedPeriod = (prevPeriod && periodValues.includes(prevPeriod))
+        ? prevPeriod
+        : (periods[0] != null ? String(periods[0]) : "");
+      if (GT?.fillPeriodSelect) {
+        GT.fillPeriodSelect(filterPeriod, selectedSemester, periods, "Period", selectedPeriod);
+      } else {
+        fillSelect(filterPeriod, periods, "Period");
+        if (selectedPeriod) filterPeriod.value = selectedPeriod;
+      }
     }
 
     async function loadTermOptions() {
@@ -387,13 +542,86 @@
         overview: renderOverview,
         profile: renderProfile,
         grades: renderGrades,
+        yearGrades: renderYearGrades,
         schedule: renderSchedule,
+        announcements: renderAnnouncements,
         finance: renderFinance,
         classHonor: renderClassHonor,
         schoolHonor: renderSchoolHonor,
       };
       const render = views[state.currentView];
       if (render) render();
+    }
+
+    function formatDetailValue(value) {
+      const text = String(value ?? "").trim();
+      return text ? escapeHtml(text) : '<span class="p-detail-item__value--empty">Not provided</span>';
+    }
+
+    function renderDetailItem(label, value, fullWidth = false) {
+      const cls = fullWidth ? "p-detail-item p-detail-item--full" : "p-detail-item";
+      return `
+        <div class="${cls}">
+          <span class="p-detail-item__label">${escapeHtml(label)}</span>
+          <span class="p-detail-item__value">${formatDetailValue(value)}</span>
+        </div>`;
+    }
+
+    function renderDetailSection(title, icon, itemsHtml) {
+      return `
+        <section class="p-detail-section">
+          <div class="p-detail-section__head">
+            <span class="p-detail-section__icon" aria-hidden="true">${icon}</span>
+            <h4 class="p-detail-section__title">${escapeHtml(title)}</h4>
+          </div>
+          <div class="p-detail-grid">${itemsHtml}</div>
+        </section>`;
+    }
+
+    function renderProfileDetails(p) {
+      const SP = window.ESEMI_STUDENT_PROFILE;
+      if (!SP) return "<p class='p-muted'>Profile details unavailable.</p>";
+      return `<div class="p-detail-sections">${SP.renderProfileView(p, { studentPortal: true })}</div>`;
+    }
+
+    function renderProfileHero(p, { showActions = true } = {}) {
+      const classLabel = p.class ? `${p.class.grade} · Section ${p.class.section}` : "—";
+      const statusChip = p.status
+        ? `<span class="p-profile-chip p-profile-chip--status">${escapeHtml(p.status)}</span>`
+        : "";
+      const actions = showActions ? `
+        <div class="p-profile-hero__actions">
+          <button class="p-btn p-btn--accent p-btn--sm" id="editProfileTrigger" type="button">Edit Profile</button>
+          <button class="p-btn p-btn--ghost p-btn--sm" id="openPasswordModalBtn" type="button">Change Password</button>
+        </div>` : "";
+      return `
+        <div class="p-profile-hero">
+          ${renderStudentAvatar(p, { clickable: showActions })}
+          <div class="p-profile-hero__main">
+            <h3 class="p-profile-hero__name">${escapeHtml(p.fullName || "Student")}</h3>
+            <div class="p-profile-badges">
+              <span class="p-profile-chip p-profile-chip--accent">ID ${escapeHtml(p.studentId || "—")}</span>
+              <span class="p-profile-chip">${escapeHtml(classLabel)}</span>
+              ${statusChip}
+      </div>
+            <p class="p-profile-hero__hint">${hasStudentPhoto(p) ? "Tap your photo to change it." : "No profile photo yet. Tap the placeholder to add one."}</p>
+            ${actions}
+        </div>
+        </div>`;
+    }
+
+    function bindProfileActions() {
+      bindAvatarUploadTrigger();
+      document.getElementById("editProfileTrigger")?.addEventListener("click", openEditProfile);
+      document.getElementById("openPasswordModalBtn")?.addEventListener("click", openPasswordModal);
+    }
+
+    function renderOverviewStat(label, value) {
+      return `
+        <div class="p-overview-stat">
+          <span class="p-overview-stat__label">${escapeHtml(label)}</span>
+          <span class="p-overview-stat__value">${escapeHtml(value || "—")}</span>
+        </div>`;
     }
 
     async function loadProfile() {
@@ -416,15 +644,20 @@
           <button class="p-btn p-btn--soft p-btn--sm" id="overviewUploadPhotoBtn">Add photo</button>
         </div>`;
       panelBody.innerHTML = `
-        <div class="p-profile">
+        <div class="p-profile-hero">
           ${renderStudentAvatar(p, { clickable: true })}
-          <div class="p-profile__meta">
-            <p><strong>Name</strong><br />${p.fullName || "-"}</p>
-            <p><strong>Student ID</strong><br />${p.studentId || "-"}</p>
-            <p><strong>Status</strong><br />${p.status || "-"}</p>
-            <p><strong>Class</strong><br />${p.class ? `${p.class.grade} / ${p.class.section}` : "-"}</p>
-            <p><strong>Academic Year</strong><br />${p.class?.academicYear || "-"}</p>
-            <p><strong>Semester</strong><br />${p.class?.semester ?? "-"}</p>
+          <div class="p-profile-hero__main">
+            <h3 class="p-profile-hero__name">${escapeHtml(p.fullName || "Student")}</h3>
+            <div class="p-profile-badges">
+              <span class="p-profile-chip p-profile-chip--accent">ID ${escapeHtml(p.studentId || "—")}</span>
+              ${p.status ? `<span class="p-profile-chip p-profile-chip--status">${escapeHtml(p.status)}</span>` : ""}
+        </div>
+            <div class="p-overview-stats">
+              ${renderOverviewStat("Class", p.class ? `${p.class.grade} / ${p.class.section}` : "")}
+              ${renderOverviewStat("Academic Year", p.class?.academicYear)}
+              ${renderOverviewStat("Semester", p.class?.semester)}
+              ${renderOverviewStat("Status", p.status === "Graduated" ? "Graduated" : "Enrolled")}
+      </div>
           </div>
         </div>
         ${photoNotice}`;
@@ -433,7 +666,71 @@
       if (uploadBtn) uploadBtn.addEventListener("click", openPhotoPicker);
     }
 
-    function renderProfile() {
+    function periodLabelForCert(cert) {
+      const GT = window.ESEMI_GRADE_TERMS;
+      if (GT?.periodDisplayLabel) return GT.periodDisplayLabel(cert.semester, cert.period);
+      return `S${cert.semester} · ${cert.period}`;
+    }
+
+    function renderHonorCertificatesSection(certs) {
+      if (!certs.length) {
+        return `
+          <section class="honor-cert-section">
+            <h4 style="margin:0 0 var(--p-space-2);">Honor Certificates</h4>
+            <p class="p-muted" style="margin:0;">When your published period average is 85% or higher, an honor certificate is saved here automatically (95%+ earns High Honor). Certificates remain on your profile until graduation.</p>
+          </section>`;
+      }
+      return `
+        <section class="honor-cert-section">
+          <h4 style="margin:0 0 var(--p-space-2);">Honor Certificates</h4>
+          <p class="p-muted" style="margin:0 0 var(--p-space-3);">Your earned certificates stay on this profile until graduation. Use <strong>Print…</strong> or <strong>Download</strong> (HTML file you can open later; choose Save as PDF from the print dialog if you need a PDF).</p>
+          <div class="honor-cert-grid">
+            ${certs.map((c) => `
+              <article class="honor-cert-card${c.certificateType === "high_honor" ? " honor-cert-card--high" : ""}">
+                <h4>${escapeHtml(c.certificateLabel)}</h4>
+                <div class="honor-cert-meta">${escapeHtml(c.academicYear)} · ${escapeHtml(periodLabelForCert(c))}${c.classLabel ? ` · ${escapeHtml(c.classLabel)}` : ""}</div>
+                <div class="honor-cert-avg">${escapeHtml(Number(c.averageScore).toFixed(2))}%</div>
+                <p class="p-muted" style="margin:var(--p-space-2) 0 var(--p-space-3);font-size:0.8125rem;">
+                  ${escapeHtml(c.subjectCount)} subject(s)${c.classRank ? ` · Class rank #${escapeHtml(c.classRank)}` : ""}
+                </p>
+                <div class="p-row" style="gap:8px;flex-wrap:wrap;">
+                  <button class="p-btn p-btn--accent p-btn--sm honor-cert-print-btn" type="button" data-cert-id="${escapeHtml(c.id)}">Print…</button>
+                  <button class="p-btn p-btn--ghost p-btn--sm honor-cert-download-btn" type="button" data-cert-id="${escapeHtml(c.id)}">Download</button>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </section>`;
+    }
+
+    async function loadHonorCertificates() {
+      const data = await apiFetch("/student/honor-certificates?sync=1");
+      state.honorCertificates = data.certificates || [];
+      return state.honorCertificates;
+    }
+
+    function bindHonorCertificateButtons() {
+      const openCert = (id, mode) => {
+        const cert = (state.honorCertificates || []).find((c) => String(c.id) === String(id));
+        if (!cert) {
+          PUI?.warning?.("Certificate not found. Refresh your profile and try again.") || alert("Certificate not found. Refresh your profile and try again.");
+          return;
+        }
+        if (!window.ESEMI_HONOR_CERT?.openCertificate) {
+          alert("Certificate viewer failed to load. Refresh the page and try again.");
+          return;
+        }
+        window.ESEMI_HONOR_CERT.openCertificate(cert, state.profile, { mode });
+      };
+      panelBody.querySelectorAll(".honor-cert-print-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openCert(btn.dataset.certId, "print"));
+      });
+      panelBody.querySelectorAll(".honor-cert-download-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openCert(btn.dataset.certId, "download"));
+      });
+    }
+
+    async function renderProfile() {
       const p = state.profile;
       if (!p) {
         panelBody.innerHTML = "<p class='p-muted'>Profile not available.</p>";
@@ -441,61 +738,70 @@
       }
       panelTitle.textContent = "Profile";
       filtersBox.style.display = "none";
-      panelBody.innerHTML = `
-        <div class="p-profile" style="margin-bottom: var(--p-space-6);">
-          ${renderStudentAvatar(p, { clickable: true })}
-          <div>
-            <p class="p-muted" style="margin:0 0 var(--p-space-4);">${hasStudentPhoto(p) ? "Tap your photo or use the buttons below to change it." : "No profile photo yet. Tap the placeholder or choose Take photo / album below."}</p>
-            <div class="btn-row">
-              <button class="p-btn p-btn--accent p-btn--sm" id="editProfileTrigger">Edit Profile</button>
-              <button class="p-btn p-btn--soft p-btn--sm" id="profileTakePhotoBtn">Take photo</button>
-              <button class="p-btn p-btn--ghost p-btn--sm" id="profileAlbumBtn">Choose from album</button>
-              <button class="p-btn p-btn--ghost p-btn--sm" id="openPasswordModalBtn">Change Password</button>
-            </div>
-          </div>
-        </div>
-        <div class="p-table-wrap">
-          <table class="p-table">
-            <tbody>
-              <tr><th>Full Name</th><td>${p.fullName || "-"}</td></tr>
-              <tr><th>Student ID</th><td>${p.studentId || "-"}</td></tr>
-              <tr><th>Sex</th><td>${p.sex || "-"}</td></tr>
-              <tr><th>Date of Birth</th><td>${p.dob ? new Date(p.dob).toLocaleDateString() : "-"}</td></tr>
-              <tr><th>Nationality</th><td>${p.nationality || "-"}</td></tr>
-              <tr><th>Address</th><td>${p.address || "-"}</td></tr>
-              <tr><th>Father Name</th><td>${p.fatherName || "-"}</td></tr>
-              <tr><th>Father Contact</th><td>${p.fatherContact || "-"}</td></tr>
-              <tr><th>Mother Name</th><td>${p.motherName || "-"}</td></tr>
-              <tr><th>Mother Contact</th><td>${p.motherContact || "-"}</td></tr>
-              <tr><th>Emergency Contact</th><td>${p.emergencyContactName || "-"} ${p.emergencyContactNo ? `(${p.emergencyContactNo})` : ""}</td></tr>
-              <tr><th>Home Phone</th><td>${p.homePhone || "-"}</td></tr>
-            </tbody>
-          </table>
-        </div>`;
-      bindAvatarUploadTrigger();
-      const trigger = document.getElementById("editProfileTrigger");
-      if (trigger) {
-        trigger.addEventListener("click", openEditProfile);
-      }
-      document.getElementById("profileTakePhotoBtn")?.addEventListener("click", () => triggerPhotoInput("camera"));
-      document.getElementById("profileAlbumBtn")?.addEventListener("click", () => triggerPhotoInput("album"));
-      const passwordTrigger = document.getElementById("openPasswordModalBtn");
-      if (passwordTrigger) {
-        passwordTrigger.addEventListener("click", openPasswordModal);
+      panelBody.innerHTML = `${renderProfileHero(p)}<p class='p-muted'>Loading honor certificates...</p>${renderProfileDetails(p)}`;
+      bindProfileActions();
+      try {
+        const certs = await loadHonorCertificates();
+        const certSection = renderHonorCertificatesSection(certs);
+        const hero = renderProfileHero(p);
+        const details = renderProfileDetails(p);
+        panelBody.innerHTML = `${hero}${certSection}${details}`;
+        bindProfileActions();
+        bindHonorCertificateButtons();
+      } catch (error) {
+        const hero = renderProfileHero(p);
+        const details = renderProfileDetails(p);
+        panelBody.innerHTML = `${hero}<p class='p-muted'>Could not load certificates: ${escapeHtml(error.message)}</p>${details}`;
+        bindProfileActions();
       }
     }
 
     function openPasswordModal() {
+      const closeBtn = document.getElementById("closePasswordModalBtn");
       document.getElementById("currentPassword").value = "";
       document.getElementById("newPassword").value = "";
       document.getElementById("confirmPassword").value = "";
       document.getElementById("passwordFeedback").textContent = "";
+      if (closeBtn) {
+        closeBtn.hidden = false;
+        closeBtn.style.display = "flex";
+      }
       passwordModal.classList.add("is-open");
     }
 
-    async function renderGrades() {
-      panelTitle.textContent = "Grades";
+    function dismissPasswordModal() {
+      localStorage.setItem("esemiMustChangePassword", "false");
+      passwordModal.classList.remove("is-open");
+    }
+
+    async function renderYearGrades() {
+      panelTitle.textContent = "Year Grades";
       filtersBox.style.display = "flex";
+      filterSemester.style.display = "none";
+      filterPeriod.style.display = "none";
+
+      const year = String(filterYear.value || "").trim();
+      if (!year) {
+        panelBody.innerHTML = "<p class='p-muted'>Select an academic year to view your full grade summary.</p>";
+        return;
+      }
+
+      panelBody.innerHTML = "<p class='p-muted'>Loading year grades...</p>";
+      const data = await apiFetch(`/student/grades/year-summary?academicYear=${encodeURIComponent(year)}`);
+      const render = window.ESEMI_GRADE_TERMS?.renderYearGradesTable;
+      panelBody.innerHTML = render
+        ? render(data, {
+          emptyText: `No published grades found for ${year}.`,
+          notePrefix: `<strong>${escapeHtml(year)}</strong> — `,
+        })
+        : "<p class='p-muted'>No grades for selected year.</p>";
+    }
+
+    async function renderGrades() {
+      panelTitle.textContent = "Grades by Period";
+      filtersBox.style.display = "flex";
+      filterSemester.style.display = "";
+      filterPeriod.style.display = "";
       const year = String(filterYear.value || "").trim();
       const semester = String(filterSemester.value || "").trim();
       const period = String(filterPeriod.value || "").trim();
@@ -509,7 +815,13 @@
         panelBody.innerHTML = "<p class='p-muted'>No grades for selected filters.</p>";
         return;
       }
-      const currentPeriod = `${data.grades[0].academicYear} / S${data.grades[0].semester} / P${data.grades[0].period}`;
+      const GT = window.ESEMI_GRADE_TERMS;
+      const periodLabel = GT?.periodDisplayLabel
+        ? GT.periodDisplayLabel(data.grades[0].semester, data.grades[0].period)
+        : data.grades[0].period;
+      const currentPeriod = GT?.periodTermSummary
+        ? GT.periodTermSummary(data.grades[0].academicYear, data.grades[0].semester, data.grades[0].period)
+        : `${data.grades[0].academicYear} / S${data.grades[0].semester} / ${periodLabel}`;
       document.getElementById("summaryPeriod").textContent = currentPeriod;
       panelBody.innerHTML = `
         <div class="p-table-wrap">
@@ -518,12 +830,12 @@
             <tbody>
               ${data.grades.map((g) => `
                 <tr>
-                  <td>${g.subject || "-"}</td>
-                  <td>${g.academicYear || "-"}</td>
-                  <td>${g.semester ?? "-"}</td>
-                  <td>${g.period || "-"}</td>
-                  <td>${g.score ?? "-"}</td>
-                  <td>${gradeLetter(g.score)}</td>
+                  <td>${escapeHtml(g.subject || "-")}</td>
+                  <td>${escapeHtml(g.academicYear || "-")}</td>
+                  <td>${escapeHtml(g.semester ?? "-")}</td>
+                  <td>${escapeHtml(GT?.periodDisplayLabel ? GT.periodDisplayLabel(g.semester, g.period) : (g.period || "-"))}</td>
+                  <td>${escapeHtml(g.score ?? "-")}</td>
+                  <td>${escapeHtml(gradeLetter(g.score))}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -549,21 +861,21 @@
       }
       if (!data.students.length) {
         panelBody.innerHTML = "<p class='p-muted'>No honor roll records for the selected period and semester.</p>";
-        return;
-      }
+            return;
+          }
       panelBody.innerHTML = `
-        <p class="p-muted">Class: ${data.metadata.grade} ${data.metadata.section} | Year: ${data.metadata.academicYear} | Semester: ${data.metadata.semester} | Period: ${data.metadata.period}</p>
+        <p class="p-muted">Class: ${escapeHtml(data.metadata.grade)} ${escapeHtml(data.metadata.section)} | Year: ${escapeHtml(data.metadata.academicYear)} | Semester: ${escapeHtml(data.metadata.semester)} | Period: ${escapeHtml(data.metadata.period)}</p>
         <div class="p-table-wrap">
           <table class="p-table">
             <thead><tr><th>Rank</th><th>Student</th><th>Student ID</th><th>Average</th><th>Subjects</th></tr></thead>
             <tbody>
               ${data.students.map((s) => `
                 <tr>
-                  <td>${s.rank}</td>
-                  <td>${s.name}</td>
-                  <td>${s.studentId}</td>
-                  <td>${s.averageScore}</td>
-                  <td>${s.subjectCount}</td>
+                  <td>${escapeHtml(s.rank)}</td>
+                  <td>${escapeHtml(s.name)}</td>
+                  <td>${escapeHtml(s.studentId)}</td>
+                  <td>${escapeHtml(s.averageScore)}</td>
+                  <td>${escapeHtml(s.subjectCount)}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -592,19 +904,19 @@
         return;
       }
       panelBody.innerHTML = `
-        <p class="p-muted">Year: ${data.metadata.academicYear} | Semester: ${data.metadata.semester} | Period: ${data.metadata.period}</p>
+        <p class="p-muted">Year: ${escapeHtml(data.metadata.academicYear)} | Semester: ${escapeHtml(data.metadata.semester)} | Period: ${escapeHtml(data.metadata.period)}</p>
         <div class="p-table-wrap">
           <table class="p-table">
             <thead><tr><th>Rank</th><th>Student</th><th>ID</th><th>Class</th><th>Average</th><th>Subjects</th></tr></thead>
             <tbody>
               ${data.students.map((s) => `
                 <tr>
-                  <td>${s.rank}</td>
-                  <td>${s.name}</td>
-                  <td>${s.studentId}</td>
-                  <td>${s.classLabel || "-"}</td>
-                  <td>${s.averageScore}</td>
-                  <td>${s.subjectCount}</td>
+                  <td>${escapeHtml(s.rank)}</td>
+                  <td>${escapeHtml(s.name)}</td>
+                  <td>${escapeHtml(s.studentId)}</td>
+                  <td>${escapeHtml(s.classLabel || "-")}</td>
+                  <td>${escapeHtml(s.averageScore)}</td>
+                  <td>${escapeHtml(s.subjectCount)}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -625,7 +937,7 @@
           <article class="finance-card">
             <div class="label">Total Billed</div>
             <div class="amount">—</div>
-            <p class="p-muted" style="margin-top:6px;font-size:0.82rem;">${year}</p>
+            <p class="p-muted" style="margin-top:6px;font-size:0.82rem;">${escapeHtml(year)}</p>
           </article>
           <article class="finance-card">
             <div class="label">Amount Paid</div>
@@ -643,11 +955,11 @@
           <table class="p-table">
             <thead>
               <tr><th>Description</th><th>Term</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th></tr>
-            </thead>
+              </thead>
             <tbody>
-              <tr><td>Tuition</td><td>${year}</td><td>—</td><td>—</td><td>—</td><td><span class="status-pill">Pending</span></td></tr>
-              <tr><td>Registration</td><td>${year}</td><td>—</td><td>—</td><td>—</td><td><span class="status-pill">Pending</span></td></tr>
-              <tr><td>Other Fees</td><td>${year}</td><td>—</td><td>—</td><td>—</td><td><span class="status-pill">Pending</span></td></tr>
+              <tr><td>Tuition</td><td>${escapeHtml(year)}</td><td>—</td><td>—</td><td>—</td><td><span class="status-pill">Pending</span></td></tr>
+              <tr><td>Registration</td><td>${escapeHtml(year)}</td><td>—</td><td>—</td><td>—</td><td><span class="status-pill">Pending</span></td></tr>
+              <tr><td>Other Fees</td><td>${escapeHtml(year)}</td><td>—</td><td>—</td><td>—</td><td><span class="status-pill">Pending</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -655,33 +967,110 @@
         <p class="p-muted">No payment records to display yet.</p>`;
     }
 
+    function renderPublicDocCard(doc, fallbackTitle) {
+      if (!doc?.url) {
+        return `<div class="schedule-card"><p class="p-muted" style="margin:0;">${escapeHtml(fallbackTitle)} is not uploaded yet.</p></div>`;
+      }
+      const url = safeUploadUrl(doc.url);
+      if (!url) {
+        return `<div class="schedule-card"><p class="p-muted" style="margin:0;">${escapeHtml(fallbackTitle)} file path is invalid.</p></div>`;
+      }
+      const title = doc.title || fallbackTitle;
+      const yearLine = doc.academicYear ? `<p class="p-muted">Academic Year: ${escapeHtml(doc.academicYear)}</p>` : "";
+      return `
+        <div class="schedule-card">
+          <div class="value" style="font-size:1.05rem;font-weight:600;">${escapeHtml(title)}</div>
+          ${yearLine}
+          <div class="schedule-actions">
+            <a href="${escapeHtml(url)}" download="${escapeHtml(doc.fileName || "document.pdf")}" class="p-btn p-btn--accent p-btn--sm" style="text-decoration:none;">Download</a>
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="p-btn p-btn--ghost p-btn--sm" style="text-decoration:none;">Open</a>
+          </div>
+        </div>`;
+    }
+
+    async function loadPublicSchoolDocsHtml() {
+      try {
+        const response = await fetch(`${API_BASE}/public-docs`);
+        const docs = await response.json();
+        if (!response.ok) return "<p class='p-muted'>Unable to load brochure and handbook.</p>";
+        return `
+          <h4 style="margin:var(--p-space-5) 0 var(--p-space-3);font-size:0.95rem;">School Documents</h4>
+          ${renderPublicDocCard(docs.brochure, "Student Brochure")}
+          <div style="height:var(--p-space-3);"></div>
+          ${renderPublicDocCard(docs.handbook, "Student Handbook")}`;
+      } catch (_err) {
+        return "<p class='p-muted'>Unable to load brochure and handbook.</p>";
+      }
+    }
+
     async function renderSchedule() {
       panelTitle.textContent = "Class Schedule";
       filtersBox.style.display = "none";
       panelBody.innerHTML = "<p class='p-muted'>Loading class schedule...</p>";
-      const data = await apiFetch("/student/schedule");
+      const [data, publicDocsHtml] = await Promise.all([
+        apiFetch("/student/schedule"),
+        loadPublicSchoolDocsHtml(),
+      ]);
+      let scheduleHtml = "";
       if (!data.schedule) {
-        panelBody.innerHTML = "<p class='p-muted'>No class schedule uploaded for your class yet.</p>";
+        scheduleHtml = "<p class='p-muted'>No class schedule uploaded for your class yet.</p>";
+      } else {
+        const scheduleUrl = safeUploadUrl(data.schedule.url);
+        if (!scheduleUrl) {
+          scheduleHtml = "<p class='p-muted'>Schedule file path is invalid. Contact the school office.</p>";
+        } else {
+          const downloadName = data.schedule.fileName || "class-schedule.pdf";
+          const uploadedLabel = data.schedule.uploadedAt
+            ? new Date(data.schedule.uploadedAt).toLocaleString()
+            : "-";
+          scheduleHtml = `
+            <div class="schedule-card">
+              <div class="label">Class</div>
+              <div class="value" style="font-size:1.1rem;font-weight:600;">${escapeHtml(data.schedule.classLabel)}</div>
+              <p class="p-muted" style="margin-top:6px;">Academic Year: ${escapeHtml(data.schedule.academicYear || "-")}</p>
+              <p class="p-muted">Document: ${escapeHtml(data.schedule.fileName || data.schedule.title || "-")}</p>
+              <p class="p-muted">Last updated: ${escapeHtml(uploadedLabel)}</p>
+              <div class="schedule-actions">
+                <a href="${escapeHtml(scheduleUrl)}" download="${escapeHtml(downloadName)}" class="p-btn p-btn--accent p-btn--sm" style="text-decoration:none;">Download Schedule</a>
+                <a href="${escapeHtml(scheduleUrl)}" target="_blank" rel="noopener" class="p-btn p-btn--ghost p-btn--sm" style="text-decoration:none;">Open in New Tab</a>
+              </div>
+              <p class="p-muted" style="margin-top:var(--p-space-3);font-size:0.8125rem;">On mobile, use Download — the preview is hidden on small screens.</p>
+            </div>
+            <div class="schedule-preview">
+              <iframe
+                src="${escapeHtml(scheduleUrl)}"
+                title="${escapeHtml(data.schedule.title || "Class Schedule")}"
+                style="width:100%;min-height:72vh;border:1px solid var(--p-border);border-radius:var(--p-radius-md);background:#fff;"
+              ></iframe>
+            </div>`;
+        }
+      }
+      panelBody.innerHTML = scheduleHtml + publicDocsHtml;
+    }
+
+    async function renderAnnouncements() {
+      panelTitle.textContent = "Announcements";
+      filtersBox.style.display = "none";
+      panelBody.innerHTML = "<p class='p-muted'>Loading announcements...</p>";
+      const data = await apiFetch("/student/announcements");
+      const items = data.announcements || [];
+      if (!items.length) {
+        panelBody.innerHTML = "<p class='p-muted'>No school announcements at this time. Check back later.</p>";
         return;
       }
-      const scheduleUrl = `${FILE_BASE}${data.schedule.url}`;
-      const uploadedLabel = data.schedule.uploadedAt
-        ? new Date(data.schedule.uploadedAt).toLocaleString()
-        : "-";
-      panelBody.innerHTML = `
-        <div class="card" style="margin-bottom:var(--p-space-4);">
-          <div class="label">Class</div>
-          <div class="value">${data.schedule.classLabel}</div>
-          <p class="p-muted" style="margin-top:6px;">Academic Year: ${data.schedule.academicYear || "-"}</p>
-          <p class="p-muted">Document: ${data.schedule.fileName || "-"}</p>
-          <p class="p-muted">Last updated: ${uploadedLabel}</p>
-          <a href="${scheduleUrl}" target="_blank" rel="noopener" class="p-btn p-btn--ghost p-btn--sm" style="display:inline-flex;margin-top:10px;text-decoration:none;">Open in New Tab</a>
-        </div>
-        <iframe
-          src="${scheduleUrl}"
-          title="${data.schedule.title || "Class Schedule"}"
-          style="width:100%;min-height:72vh;border:1px solid var(--p-border);border-radius:var(--p-radius-md);background:#fff;"
-        ></iframe>`;
+      panelBody.innerHTML = items.map((item) => {
+        const dateLine = item.eventDate
+          ? new Date(item.eventDate + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" })
+          : "Date to be announced";
+        const venue = item.venue ? `<span> · ${escapeHtml(item.venue)}</span>` : "";
+        const body = item.description ? `<p style="margin:0;white-space:pre-wrap;">${escapeHtml(item.description)}</p>` : "";
+        return `
+          <article class="announcement-card">
+            <h4>${escapeHtml(item.title)}</h4>
+            <div class="announcement-card__date">${escapeHtml(dateLine)}${venue}</div>
+            ${body}
+          </article>`;
+      }).join("");
     }
 
     async function switchView(view) {
@@ -689,24 +1078,37 @@
       document.querySelectorAll(".p-nav__btn").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.view === view);
       });
+      if (view !== "yearGrades") {
+        filterSemester.style.display = "";
+        filterPeriod.style.display = "";
+      }
       try {
         if (view === "overview") return renderOverview();
         if (view === "profile") return renderProfile();
         if (view === "grades") return await renderGrades();
+        if (view === "yearGrades") return await renderYearGrades();
         if (view === "schedule") return await renderSchedule();
+        if (view === "announcements") return await renderAnnouncements();
         if (view === "finance") return renderFinance();
         if (view === "classHonor") return await renderClassHonor();
         if (view === "schoolHonor") return await renderSchoolHonor();
       } catch (error) {
-        panelBody.innerHTML = `<p class="p-muted">${error.message}</p>`;
+        panelBody.innerHTML = `<p class="p-muted">${escapeHtml(error.message)}</p>`;
       }
     }
 
+    document.getElementById("studentHelpBtn").addEventListener("click", () => {
+      const key = state.currentView === "profile" ? "profile"
+        : state.currentView === "schedule" ? "schedule"
+        : state.currentView === "announcements" ? "announcements"
+        : "default";
+      PortalHelp.show("student", key);
+    });
     document.getElementById("logoutBtn").addEventListener("click", () => {
       localStorage.removeItem("esemiPortalToken");
       localStorage.removeItem("esemiStudentId");
       localStorage.removeItem("esemiMustChangePassword");
-      window.location.href = "login.html";
+          window.location.href = "login.html";
     });
 
     menu.addEventListener("click", (event) => {
@@ -715,14 +1117,17 @@
       switchView(btn.dataset.view);
     });
     filterYear.addEventListener("change", () => {
-      filterSemester.value = "";
-      filterPeriod.value = "";
-      refreshTermSelectors();
+      // New year: keep year, reset semester/period to first available for that year.
+      refreshTermSelectors({ preserveYear: true, preserveSemester: false, preservePeriod: false });
+      if (state.currentView === "yearGrades") {
+        filterSemester.style.display = "none";
+        filterPeriod.style.display = "none";
+      }
       switchView(state.currentView);
     });
     filterSemester.addEventListener("change", () => {
-      filterPeriod.value = "";
-      refreshTermSelectors();
+      // Keep chosen semester; rebuild periods for that semester (first period if old one is invalid).
+      refreshTermSelectors({ preserveYear: true, preserveSemester: true, preservePeriod: false });
       switchView(state.currentView);
     });
     filterPeriod.addEventListener("change", () => switchView(state.currentView));
@@ -738,8 +1143,11 @@
           const currentPassword = document.getElementById("currentPassword").value;
           const newPassword = document.getElementById("newPassword").value;
           const confirmPassword = document.getElementById("confirmPassword").value;
-          if (!newPassword || newPassword.length < 6) throw new Error("New password must be at least 6 characters.");
+          const studentId = String(localStorage.getItem("esemiStudentId") || state.profile?.studentId || "").trim();
+          if (!newPassword || newPassword.length < 8) throw new Error("New password must be at least 8 characters.");
+          if (studentId && newPassword === studentId) throw new Error("New password cannot be the same as the Student ID.");
           if (newPassword !== confirmPassword) throw new Error("New password and confirmation do not match.");
+          if (currentPassword && currentPassword === newPassword) throw new Error("New password must be different from the current password.");
         }
         feedback.textContent = "Updating...";
         const response = await fetch(`${API_BASE}/auth/change-password`, {
@@ -766,66 +1174,40 @@
     }
     document.getElementById("changePasswordBtn").addEventListener("click", () => updatePassword(false));
     document.getElementById("keepPasswordBtn").addEventListener("click", () => updatePassword(true));
-    document.getElementById("closePasswordModalBtn").addEventListener("click", () => {
-      passwordModal.classList.remove("is-open");
-    });
+    document.getElementById("closePasswordModalBtn").addEventListener("click", () => dismissPasswordModal());
 
-    function openEditProfile(options = {}) {
-      const p = state.profile || {};
-      document.getElementById("editNationality").value = p.nationality || "";
-      document.getElementById("editAddress").value = p.address || "";
-      document.getElementById("editFatherName").value = p.fatherName || "";
-      document.getElementById("editFatherContact").value = p.fatherContact || "";
-      document.getElementById("editMotherName").value = p.motherName || "";
-      document.getElementById("editMotherContact").value = p.motherContact || "";
-      document.getElementById("editEmergencyName").value = p.emergencyContactName || "";
-      document.getElementById("editEmergencyNo").value = p.emergencyContactNo || "";
-      document.getElementById("editHomePhone").value = p.homePhone || "";
-      if (!options.keepPhoto) {
-        clearPendingPhoto();
-      } else if (pendingPhotoFile) {
-        updatePhotoPreview(pendingPhotoFile);
-      }
+    function openEditProfile() {
+      const SP = window.ESEMI_STUDENT_PROFILE;
+      const host = document.getElementById("editProfileFieldsHost");
+      if (!SP || !host) return;
+      SP.renderFormSections(host, {
+        prefix: "edit",
+        profile: state.profile || {},
+        includeEnrollment: false,
+        includeImages: true,
+        studentEditableOnly: true,
+      });
       document.getElementById("editProfileFeedback").textContent = "";
       editProfileModal.classList.add("is-open");
-      if (options.focusPhoto) {
-        document.querySelector(".p-photo-picker")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const photoSection = host.querySelector('[data-section="documents"]');
+      if (photoSection) {
+        setTimeout(() => photoSection.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
       }
     }
 
     async function saveProfileChanges() {
       const feedback = document.getElementById("editProfileFeedback");
       const saveBtn = document.getElementById("saveProfileBtn");
+      const SP = window.ESEMI_STUDENT_PROFILE;
+      const host = document.getElementById("editProfileFieldsHost");
       try {
+        if (!SP || !host) throw new Error("Profile form is not loaded.");
         feedback.textContent = "Saving...";
         feedback.style.color = "";
         saveBtn.disabled = true;
-        const file = pendingPhotoFile;
-        let photoBase64 = undefined;
-        if (file) {
-          if (file.size > 4 * 1024 * 1024) {
-            throw new Error("Photo is too large. Please choose an image under 4 MB.");
-          }
-          photoBase64 = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ""));
-            reader.onerror = () => reject(new Error("Could not read image file."));
-            reader.readAsDataURL(file);
-          });
-        }
-        const payload = {
-          nationality: document.getElementById("editNationality").value.trim(),
-          address: document.getElementById("editAddress").value.trim(),
-          fatherName: document.getElementById("editFatherName").value.trim(),
-          fatherContact: document.getElementById("editFatherContact").value.trim(),
-          motherName: document.getElementById("editMotherName").value.trim(),
-          motherContact: document.getElementById("editMotherContact").value.trim(),
-          emergencyContactName: document.getElementById("editEmergencyName").value.trim(),
-          emergencyContactNo: document.getElementById("editEmergencyNo").value.trim(),
-          homePhone: document.getElementById("editHomePhone").value.trim(),
-        };
-        if (photoBase64) payload.photoBase64 = photoBase64;
-
+        const textPayload = SP.collectTextPayload(host, { studentEditableOnly: true });
+        const imagePayload = await SP.collectImagePayload(host, { studentPortal: true });
+        const payload = { ...textPayload, ...imagePayload };
         const data = await apiFetch("/student/profile", {
           method: "PUT",
           body: JSON.stringify(payload),
@@ -835,9 +1217,10 @@
         } else {
           await loadProfile();
         }
-        clearPendingPhoto();
         editProfileModal.classList.remove("is-open");
         refreshCurrentView();
+        feedback.textContent = data.message || "Profile saved.";
+        feedback.style.color = "#166534";
       } catch (error) {
         feedback.textContent = error.message;
         feedback.style.color = "var(--p-accent)";
@@ -848,10 +1231,8 @@
 
     document.getElementById("saveProfileBtn").addEventListener("click", saveProfileChanges);
     document.getElementById("cancelProfileBtn").addEventListener("click", () => {
-      clearPendingPhoto();
       editProfileModal.classList.remove("is-open");
     });
-    bindPhotoInputs();
 
     (async function init() {
       try {
@@ -860,10 +1241,10 @@
         await loadTermOptions();
         renderOverview();
         if (mustChange) {
-          passwordModal.classList.add("is-open");
+          openPasswordModal();
         }
       } catch (error) {
-        panelBody.innerHTML = `<p class="p-muted">${error.message}</p>`;
+        panelBody.innerHTML = `<p class="p-muted">${escapeHtml(error.message)}</p>`;
       }
     })();
   </script>
