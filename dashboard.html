@@ -789,12 +789,15 @@
       panelBody.innerHTML = "<p class='p-muted'>Loading year grades...</p>";
       const data = await apiFetch(`/student/grades/year-summary?academicYear=${encodeURIComponent(year)}`);
       const render = window.ESEMI_GRADE_TERMS?.renderYearGradesTable;
-      panelBody.innerHTML = render
+      const midNote = data.midYearSplit
+        ? `<p class="p-muted" style="margin:0 0 var(--p-space-3);font-size:0.875rem;">This year you were in <strong>${escapeHtml(data.classBySemester?.[1] || "—")}</strong> for Semester 1 and <strong>${escapeHtml(data.classBySemester?.[2] || "—")}</strong> for Semester 2. Your year average still combines both semesters.</p>`
+        : "";
+      panelBody.innerHTML = midNote + (render
         ? render(data, {
           emptyText: `No published grades found for ${year}.`,
           notePrefix: `<strong>${escapeHtml(year)}</strong> — `,
         })
-        : "<p class='p-muted'>No grades for selected year.</p>";
+        : "<p class='p-muted'>No grades for selected year.</p>");
     }
 
     async function renderGrades() {
